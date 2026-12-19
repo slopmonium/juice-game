@@ -1,0 +1,6 @@
+# Build tool for Godot's export templates. Install with
+#   pip install --require-hashes --only-binary :all: --no-deps -r build/requirements.txt
+# 4.11.1 is the version Godot 4.8-stable's own CI builds with. Use Python 3.14 or
+# later: Godot 4.8's build needs zstd, built in from 3.14 (compression.zstd).
+scons==4.11.1 \
+    --hash=sha256:454cef364348053422696e3d2ecb4fa593c96a624f955842eaaea64f95c8d11d

@@ -1,0 +1,33 @@
+class_name BlockType
+extends Resource
+## Static definition of one kind of block: how it looks, how it interacts with
+## its neighbours and whether it carries per-block state. Pure data.
+##
+## Add a new block by creating a BlockType resource and listing it in the
+## BlockCatalog. Its look comes from [member appearance], which can be a plain
+## textured cube (CubeAppearance) or any custom model (ModelAppearance).
+
+## Stable, unique name used by code and save files, e.g. &"grass".
+@export var id: StringName
+@export var display_name: String
+## How the block is drawn.
+@export var appearance: BlockAppearance
+## Whether this block completely hides neighbouring cube faces that touch it.
+## Full cubes occlude; models such as bushes do not.
+@export var occludes: bool = true
+## Whether pointer rays stop at this block.
+@export var pickable: bool = true
+## Block-local box (0..1 is the full cell) that pointer rays test against.
+@export var pick_bounds: AABB = AABB(Vector3.ZERO, Vector3.ONE)
+## Optional template for per-block runtime state, copied for every placed
+## block. Leave empty for blocks without state.
+@export var state_template: BlockState
+
+
+## Returns fresh state for a newly placed block, or null if it has none.
+func create_state() -> BlockState:
+	if state_template == null:
+		return null
+	var state := state_template.duplicate(true) as BlockState
+	state.initialize()
+	return state

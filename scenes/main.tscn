@@ -1,0 +1,81 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/main.gd" id="1_main"]
+[ext_resource type="Resource" path="res://content/block_catalog.tres" id="2_catalog"]
+[ext_resource type="Script" path="res://src/world_gen/floating_island_generator.gd" id="3_island"]
+[ext_resource type="Script" path="res://src/voxel/meshing/voxel_world_renderer.gd" id="4_renderer"]
+[ext_resource type="Material" path="res://content/materials/terrain.tres" id="5_terrain"]
+[ext_resource type="Script" path="res://src/camera/orbit_camera_rig.gd" id="6_rig"]
+[ext_resource type="Script" path="res://src/input/pointer_gestures.gd" id="7_gestures"]
+[ext_resource type="Script" path="res://src/input/world_pointer_controller.gd" id="8_pointer"]
+
+[sub_resource type="Resource" id="island"]
+script = ExtResource("3_island")
+size = Vector2i(16, 16)
+ground_block = &"grass"
+decoration_block = &"berry_bush"
+decoration_cells = Array[Vector2i]([Vector2i(3, 4), Vector2i(4, 5), Vector2i(11, 3), Vector2i(7, 10), Vector2i(12, 12), Vector2i(2, 12)])
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.32, 0.56, 0.9, 1)
+sky_horizon_color = Color(0.72, 0.84, 0.96, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.5, 0.68, 0.92, 1)
+ground_horizon_color = Color(0.72, 0.84, 0.96, 1)
+ground_curve = 0.1
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.9, 0.9, 0.92, 1)
+ambient_light_sky_contribution = 0.45
+ambient_light_energy = 0.3
+reflected_light_source = 2
+tonemap_mode = 0
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+catalog = ExtResource("2_catalog")
+island = SubResource("island")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.40558, 0.40558, 0, 0.707107, 0.707107, -0.573576, -0.579228, 0.579228, 0, 20, 0)
+light_color = Color(1, 0.96, 0.88, 1)
+light_energy = 0.62
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_mode = 0
+directional_shadow_max_distance = 80.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.766044, 0.383022, -0.515877, 0, 0.802817, 0.596225, 0.642788, 0.456462, -0.614805, 0, 20, 0)
+light_color = Color(0.78, 0.86, 1, 1)
+light_energy = 0.22
+light_specular = 0.0
+
+[node name="World" type="Node3D" parent="."]
+script = ExtResource("4_renderer")
+terrain_material = ExtResource("5_terrain")
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("6_rig")
+camera = NodePath("Camera")
+
+[node name="Camera" type="Camera3D" parent="CameraRig"]
+fov = 40.0
+
+[node name="PointerGestures" type="Node" parent="."]
+script = ExtResource("7_gestures")
+
+[node name="PointerController" type="Node" parent="." node_paths=PackedStringArray("gestures", "camera_rig")]
+script = ExtResource("8_pointer")
+gestures = NodePath("../PointerGestures")
+camera_rig = NodePath("../CameraRig")

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="BlockType" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/voxel/blocks/block_type.gd" id="1"]
+[ext_resource type="Script" path="res://src/voxel/blocks/model_appearance.gd" id="2"]
+[ext_resource type="Script" path="res://src/blocks/berry_bush/berry_bush_model.gd" id="3"]
+[ext_resource type="Script" path="res://src/blocks/berry_bush/berry_bush_state.gd" id="4"]
+[ext_resource type="Material" path="res://content/materials/foliage.tres" id="5"]
+[ext_resource type="Material" path="res://content/materials/berry.tres" id="6"]
+
+[sub_resource type="Resource" id="model"]
+script = ExtResource("3")
+leaf_material = ExtResource("5")
+berry_material = ExtResource("6")
+
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("2")
+model = SubResource("model")
+
+[sub_resource type="Resource" id="state"]
+script = ExtResource("4")
+max_berries = 7
+
+[resource]
+script = ExtResource("1")
+id = &"berry_bush"
+display_name = "Berry Bush"
+appearance = SubResource("appearance")
+occludes = false
+pick_bounds = AABB(0.05, 0, 0.05, 0.9, 0.8, 0.9)
+state_template = SubResource("state")
