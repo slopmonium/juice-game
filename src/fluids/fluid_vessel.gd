@@ -1,36 +1,38 @@
 class_name FluidVessel
 extends RefCounted
-## The fluid one machine (a juicer, a tank) holds itself. Machines make fluid
-## into their own vessel and pass it on through their ports.
+## One container of fluid inside a machine: a tank's whole inside, or one of
+## a distillery's chambers. It holds one fluid at a time, never two, and can
+## be limited to a single kind of fluid.
 
-var position: Vector3i
-var spec: FluidBlockSpec
-## Block id the vessel belongs to; a different block in the cell starts empty.
-var block_id := -1
 ## The fluid inside; null while empty.
 var fluid: FluidType
 var amount_ml := 0
-## Whether the last tick made fluid (a juicer with room to fill).
-var worked_last_tick := false
+var capacity_ml := 0
+## The most one port moves in or out each tick, in millilitres.
+var port_rate_ml_per_tick := 0
+## The only fluid it takes, or null for any.
+var accepts: FluidType
 
 
-func _init(at: Vector3i, block_spec: FluidBlockSpec, id: int) -> void:
-	position = at
-	spec = block_spec
-	block_id = id
+func _init(capacity: int, port_rate: int, only: FluidType = null) -> void:
+	capacity_ml = capacity
+	port_rate_ml_per_tick = port_rate
+	accepts = only
 
 
 func get_capacity_ml() -> int:
-	return spec.capacity_ml
+	return capacity_ml
 
 
 func get_room_ml() -> int:
-	return spec.capacity_ml - amount_ml
+	return capacity_ml - amount_ml
 
 
-## Whether some of [param other] would fit: never two fluids at once.
+## Whether some of [param other] would fit: never two fluids at once, and
+## never one it doesn't take.
 func can_take(other: FluidType) -> bool:
-	return other != null and get_room_ml() > 0 and (amount_ml == 0 or fluid == other)
+	return other != null and (accepts == null or other == accepts) and get_room_ml() > 0 \
+			and (amount_ml == 0 or fluid == other)
 
 
 func add(other: FluidType, ml: int) -> void:
@@ -48,15 +50,6 @@ func remove(ml: int) -> void:
 		fluid = null
 
 
-## Runs one tick of production into the vessel, as far as there is room.
-func produce() -> void:
-	worked_last_tick = false
-	if spec.production_ml_per_tick <= 0 or not can_take(spec.produced_fluid):
-		return
-	add(spec.produced_fluid, mini(spec.production_ml_per_tick, get_room_ml()))
-	worked_last_tick = true
-
-
 ## The most this vessel can move through [param ports] ports in one tick.
 func get_port_limit_ml(ports: int) -> int:
-	return spec.port_rate_ml_per_tick * ports
+	return port_rate_ml_per_tick * ports

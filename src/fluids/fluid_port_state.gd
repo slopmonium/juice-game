@@ -1,17 +1,17 @@
 class_name FluidPortState
 extends BlockState
-## The port settings a player has chosen for one placed machine. Sides the
-## player never touched keep their block type's default.
+## The port settings a player has chosen for one placed machine. Ports the
+## player never touched keep their block type's starting setting.
 
-var _roles: Dictionary[Vector3i, int] = {}
-
-
-func get_role(face: Vector3i, default: FluidPorts.Role) -> FluidPorts.Role:
-	return _roles.get(face, default)
+var _settings: Dictionary[Vector3i, int] = {}
 
 
-func set_role(face: Vector3i, role: FluidPorts.Role) -> void:
-	if _roles.get(face, -1) == role:
+func get_setting(port: Vector3i, default: int) -> int:
+	return _settings.get(port, default)
+
+
+func set_setting(port: Vector3i, setting: int) -> void:
+	if _settings.get(port, -1) == setting:
 		return
-	_roles[face] = role
+	_settings[port] = setting
 	emit_changed()

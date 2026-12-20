@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BlockCatalog" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="BlockCatalog" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/voxel/blocks/block_catalog.gd" id="1"]
 [ext_resource type="Script" path="res://src/voxel/blocks/block_type.gd" id="2"]
@@ -7,7 +7,9 @@
 [ext_resource type="Resource" path="res://content/blocks/juicer.tres" id="5"]
 [ext_resource type="Resource" path="res://content/blocks/pipe.tres" id="6"]
 [ext_resource type="Resource" path="res://content/blocks/tank.tres" id="7"]
+[ext_resource type="Resource" path="res://content/blocks/part.tres" id="8"]
+[ext_resource type="Resource" path="res://content/blocks/distillery.tres" id="9"]
 
 [resource]
 script = ExtResource("1")
-blocks = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7")])
+blocks = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("9"), ExtResource("8")])

@@ -2,19 +2,26 @@ class_name PortChip
 extends Button
 ## A tag on one side of a machine while its ports are being set: "In" on
 ## teal, "Out" on orange, or a dashed "Off", with the side's name after it.
-## Tapping it moves the side on to its next setting.
+## On a machine that makes several fluids, an Out chip names the fluid it
+## sends ("Water") after a dot of its colour. Tapping it moves the side on
+## to its next setting.
 
 const HEIGHT := 30.0
 const PAD := 12.0
 const GAP := 5.0
+const DOT := 12.0
 const ROLE_SIZE := 14
 const SIDE_SIZE := 12
 
+## The machine's cell this side belongs to, and the side's direction.
+var cell: Vector3i
 var face: Vector3i
-var role := FluidPorts.Role.OFF:
-	set(value):
-		role = value
-		_resize()
+var role := FluidPorts.Role.OFF
+## What the chip says the side is set to: "Off", "In", "Out", "Water"...
+var label := "Off"
+## The colour of the fluid an Out sends on a machine that makes several;
+## transparent for none.
+var dot := Color.TRANSPARENT
 var side := "":
 	set(value):
 		if side != value:
@@ -24,7 +31,8 @@ var side := "":
 var _fill := StyleBoxFlat.new()
 
 
-func _init(port_face: Vector3i) -> void:
+func _init(port_cell: Vector3i, port_face: Vector3i) -> void:
+	cell = port_cell
 	face = port_face
 	name = "Port%d%d%d" % [face.x + 1, face.y + 1, face.z + 1]
 	flat = true
@@ -40,8 +48,11 @@ func _init(port_face: Vector3i) -> void:
 	mouse_exited.connect(queue_redraw)
 
 
-static func role_name(of: FluidPorts.Role) -> String:
-	return ["Off", "In", "Out"][of]
+func show_setting(setting_role: FluidPorts.Role, setting_label: String, fluid_color: Color) -> void:
+	role = setting_role
+	label = setting_label
+	dot = fluid_color
+	_resize()
 
 
 static func role_color(of: FluidPorts.Role) -> Color:
@@ -61,17 +72,24 @@ func _draw() -> void:
 	var ink := Palette.INK_MUTED if role == FluidPorts.Role.OFF else Palette.INK
 	var role_font := GameTheme.font(800)
 	var side_font := GameTheme.font(700)
-	var role_width := role_font.get_string_size(role_name(role), HORIZONTAL_ALIGNMENT_LEFT, -1, ROLE_SIZE).x
+	var x := PAD
+	if dot.a > 0.0:
+		var center := Vector2(x + DOT * 0.5 - 3.0, HEIGHT * 0.5)
+		draw_circle(center, DOT * 0.5, Palette.PAPER)
+		draw_circle(center, DOT * 0.5 - 2.0, dot)
+		x += DOT + GAP - 3.0
+	var role_width := role_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, ROLE_SIZE).x
 	var baseline := HEIGHT * 0.5 + 5.0
-	draw_string(role_font, Vector2(PAD, baseline), role_name(role), HORIZONTAL_ALIGNMENT_LEFT, -1, ROLE_SIZE, ink)
-	draw_string(side_font, Vector2(PAD + role_width + GAP, baseline - 0.5), side, HORIZONTAL_ALIGNMENT_LEFT, -1,
+	draw_string(role_font, Vector2(x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, ROLE_SIZE, ink)
+	draw_string(side_font, Vector2(x + role_width + GAP, baseline - 0.5), side, HORIZONTAL_ALIGNMENT_LEFT, -1,
 			SIDE_SIZE, Color(ink, 0.75))
 
 
 func _resize() -> void:
-	var role_width := GameTheme.font(800).get_string_size(role_name(role), HORIZONTAL_ALIGNMENT_LEFT, -1, ROLE_SIZE).x
+	var role_width := GameTheme.font(800).get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, ROLE_SIZE).x
 	var side_width := GameTheme.font(700).get_string_size(side, HORIZONTAL_ALIGNMENT_LEFT, -1, SIDE_SIZE).x
-	custom_minimum_size = Vector2(ceilf(PAD * 2.0 + role_width + GAP + side_width), HEIGHT)
+	var dot_width := DOT + GAP - 3.0 if dot.a > 0.0 else 0.0
+	custom_minimum_size = Vector2(ceilf(PAD * 2.0 + dot_width + role_width + GAP + side_width), HEIGHT)
 	size = custom_minimum_size
 	queue_redraw()
 

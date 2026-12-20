@@ -38,17 +38,28 @@ func _rebuild() -> void:
 	visible = _editing.active
 	if not visible:
 		return
-	var cell := _editing.get_cell()
-	for face in FluidPorts.faces(_world, cell):
-		var chip := PortChip.new(face)
-		chip.role = FluidPorts.role_at(_world, cell, face)
-		chip.pressed.connect(func() -> void: chip.role = FluidPorts.cycle(_world, cell, face))
+	var base := _editing.get_cell()
+	var type := _world.get_block_type(base)
+	for port in FluidPorts.ports(_world, base):
+		var side := Footprints.side_towards(type, port)
+		if side.is_empty():
+			continue
+		var chip := PortChip.new(base + side[0], side[1])
+		chip.pressed.connect(func() -> void:
+			_show_setting(chip, type, FluidPorts.cycle(_world, base, port)))
+		_show_setting(chip, type, FluidPorts.setting_of(_world, base, port))
 		add_child(chip)
 		_chips.append(chip)
 	if _chips.is_empty():
 		_editing.close()
 		return
 	_place()
+
+
+func _show_setting(chip: PortChip, type: BlockType, setting: int) -> void:
+	var fluid := FluidPorts.output_fluid(type.fluid, setting)
+	chip.show_setting(FluidPorts.role_of(setting), FluidPorts.setting_name(type.fluid, setting),
+			fluid.color if fluid else Color.TRANSPARENT)
 
 
 func _process(_delta: float) -> void:
@@ -58,15 +69,14 @@ func _process(_delta: float) -> void:
 
 ## Puts each chip beside its side as the camera now sees it.
 func _place() -> void:
-	var cell := _editing.get_cell()
-	if FluidPorts.faces(_world, cell).is_empty():
+	if FluidPorts.ports(_world, _editing.get_cell()).is_empty():
 		_editing.close()
 		return
-	var center := Vector3(cell) + Vector3.ONE * 0.5
-	var center_on_screen := _camera.unproject_position(center)
 	_anchors.clear()
 	_facing.clear()
 	for chip in _chips:
+		var center := Vector3(chip.cell) + Vector3.ONE * 0.5
+		var center_on_screen := _camera.unproject_position(center)
 		var side := Vector3(chip.face)
 		var anchor := center + side * 0.5
 		var anchor_on_screen := _camera.unproject_position(anchor)

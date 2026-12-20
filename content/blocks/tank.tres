@@ -45,8 +45,13 @@ capacity_ml = 100000
 level_radius = 0.345
 level_bottom = 0.12
 level_top = 0.86
-port_faces = Array[Vector3i]([Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0)])
-default_port_role = 1
+ports = Dictionary[Vector3i, int]({
+Vector3i(1, 0, 0): 1,
+Vector3i(-1, 0, 0): 1,
+Vector3i(0, 0, 1): 1,
+Vector3i(0, 0, -1): 1,
+Vector3i(0, 1, 0): 1
+})
 
 [resource]
 script = ExtResource("1")

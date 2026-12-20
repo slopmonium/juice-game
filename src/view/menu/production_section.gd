@@ -1,6 +1,7 @@
 class_name ProductionSection
 extends MenuSection
-## What a machine makes and how fast, and whether it is working or why not.
+## What a machine makes from nothing and how fast, and whether it is working
+## or why not.
 
 var _world: VoxelWorld
 var _fluids: FluidSystem
@@ -12,13 +13,13 @@ func _init(world: VoxelWorld, fluids: FluidSystem) -> void:
 
 
 func applies_to(type: BlockType) -> bool:
-	return type.fluid != null and type.fluid.production_ml_per_tick > 0
+	return type.fluid != null and type.fluid.process is ProduceProcess
 
 
 func describe(cell: Vector3i, type: BlockType, description: BlockDescription) -> void:
-	var spec := type.fluid
-	var per_second := spec.production_ml_per_tick * SimulationClock.TICKS_PER_SECOND
-	description.add_line(["Makes ", VolumeFormat.text(per_second) + "/s", " of " + spec.produced_fluid.display_name])
+	var process := type.fluid.process as ProduceProcess
+	var per_second := process.ml_per_tick * SimulationClock.TICKS_PER_SECOND
+	description.add_line(["Makes ", VolumeFormat.text(per_second) + "/s", " of " + process.fluid.display_name])
 	if _fluids.is_working(cell):
 		description.add_line(["", "Working", ""])
 	elif FluidPorts.count(_world, cell, FluidPorts.Role.OUT) == 0:

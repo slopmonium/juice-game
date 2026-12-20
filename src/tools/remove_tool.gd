@@ -31,7 +31,7 @@ func cancel() -> void:
 func _show(cell: Variant) -> void:
 	if cell == null:
 		context.highlighter.clear()
-	elif context.builder.can_remove(cell):
-		context.highlighter.show_cell(cell, CellHighlighter.Style.REMOVE)
-	else:
-		context.highlighter.show_cell(cell, CellHighlighter.Style.INVALID)
+		return
+	var base := Footprints.base_of(context.world, cell)
+	var style := CellHighlighter.Style.REMOVE if context.builder.can_remove(cell) else CellHighlighter.Style.INVALID
+	context.highlighter.show_cell(base, style, Footprints.size_at(context.world, base))

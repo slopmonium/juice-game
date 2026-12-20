@@ -1,9 +1,11 @@
 class_name FluidSystem
 extends RefCounted
-## Runs the fluids of a [VoxelWorld]. Every machine keeps its own fluid in a
-## [FluidVessel]; connected pipes form [FluidNetwork]s that carry fluid from
-## machines' out ports to other machines' in ports. Amounts are whole
-## millilitres, so nothing drifts.
+## Runs the fluids of a [VoxelWorld]. Every machine keeps its own fluid in
+## the [FluidVessel]s of its [FluidMachine]; connected pipes form
+## [FluidNetwork]s that carry fluid from machines' out ports to other
+## machines' in ports. Amounts are whole millilitres, so nothing drifts.
+## Machines are found by their base cell; any cell of a big machine works
+## for lookups.
 ##
 ## Networks are rebuilt lazily after blocks or ports change. A machine keeps
 ## its fluid while it stays in place; pipes keep their share of their old
@@ -15,7 +17,7 @@ signal networks_changed
 signal ticked
 
 var _world: VoxelWorld
-var _vessels: Dictionary[Vector3i, FluidVessel] = {}
+var _machines: Dictionary[Vector3i, FluidMachine] = {}
 ## Every pipe and its block id when it joined.
 var _conduit_ids: Dictionary[Vector3i, int] = {}
 var _network_at: Dictionary[Vector3i, FluidNetwork] = {}
@@ -32,15 +34,16 @@ func _init(world: VoxelWorld) -> void:
 			for z in ChunkData.SIZE:
 				for x in ChunkData.SIZE:
 					var position := base + Vector3i(x, y, z)
-					if FluidConnections.spec_at(world, position):
+					if _own_spec(position):
 						_pending[position] = true
 
 
-## Runs one tick: machines make fluid, then every network moves some.
+## Runs one tick: machines run their processes, then every network moves
+## some fluid.
 func tick() -> void:
 	_rebuild_if_needed()
-	for vessel in _vessels.values():
-		vessel.produce()
+	for machine in _machines.values():
+		machine.run()
 	for network in _networks:
 		network.transfer()
 	ticked.emit()
@@ -58,16 +61,23 @@ func get_network(position: Vector3i) -> FluidNetwork:
 	return _network_at.get(position)
 
 
-## The fluid kept by the machine at [param position], or null.
-func get_vessel(position: Vector3i) -> FluidVessel:
+## The machine filling [param position], or null.
+func get_machine(position: Vector3i) -> FluidMachine:
 	_rebuild_if_needed()
-	return _vessels.get(position)
+	return _machines.get(Footprints.base_of(_world, position))
 
 
-## Whether the machine at [param position] made fluid in the last tick.
+## The vessel the In ports of the machine at [param position] fill (a tank's
+## or juicer's only one), or null.
+func get_vessel(position: Vector3i) -> FluidVessel:
+	var machine := get_machine(position)
+	return machine.input if machine else null
+
+
+## Whether the machine at [param position] did its work in the last tick.
 func is_working(position: Vector3i) -> bool:
-	var vessel := get_vessel(position)
-	return vessel != null and vessel.worked_last_tick
+	var machine := get_machine(position)
+	return machine != null and machine.worked_last_tick
 
 
 ## The fluid held by one block: a machine's own, or a pipe's share of its
@@ -98,10 +108,10 @@ func get_block_fluid(position: Vector3i) -> FluidType:
 	return network.fluid if network else null
 
 
-## Positions of every fluid block.
+## Positions of every fluid block (machines by their base cell).
 func get_positions() -> Array[Vector3i]:
 	_rebuild_if_needed()
-	var result: Array[Vector3i] = _vessels.keys()
+	var result: Array[Vector3i] = _machines.keys()
 	result.append_array(_conduit_ids.keys())
 	return result
 
@@ -112,8 +122,14 @@ func _conduit_capacity(position: Vector3i) -> int:
 
 
 func _on_block_changed(position: Vector3i) -> void:
-	if _vessels.has(position) or _conduit_ids.has(position) or FluidConnections.spec_at(_world, position):
+	if _machines.has(position) or _conduit_ids.has(position) or _own_spec(position):
 		_pending[position] = true
+
+
+## The fluid spec of the block in [param position] itself (none for parts).
+func _own_spec(position: Vector3i) -> FluidBlockSpec:
+	var type := _world.get_block_type(position)
+	return type.fluid if type else null
 
 
 func _rebuild_if_needed() -> void:
@@ -130,9 +146,9 @@ func _rebuild_if_needed() -> void:
 	# Apply the block changes. A replaced block starts empty.
 	for position in _pending:
 		var id := _world.get_block(position)
-		var spec := FluidConnections.spec_at(_world, position)
+		var spec := _own_spec(position)
 		if spec == null or spec.conduit:
-			_vessels.erase(position)
+			_machines.erase(position)
 		if spec == null or not spec.conduit:
 			_conduit_ids.erase(position)
 		if spec == null:
@@ -141,8 +157,8 @@ func _rebuild_if_needed() -> void:
 			_conduit_ids[position] = id
 			shares.erase(position)
 			fluids.erase(position)
-		elif not spec.conduit and (not _vessels.has(position) or _vessels[position].block_id != id):
-			_vessels[position] = FluidVessel.new(position, spec, id)
+		elif not spec.conduit and (not _machines.has(position) or _machines[position].block_id != id):
+			_machines[position] = FluidMachine.new(position, spec, id)
 	_pending.clear()
 	_build_networks(shares, fluids)
 	networks_changed.emit()
@@ -154,7 +170,7 @@ func _build_networks(shares: Dictionary[Vector3i, float], fluids: Dictionary[Vec
 	for start in _conduit_ids:
 		if not _network_at.has(start):
 			_networks.append(_build_pipe_network(start, shares, fluids))
-	for position in _vessels:
+	for position in _machines:
 		_link_machines(position)
 
 
@@ -176,12 +192,14 @@ func _build_pipe_network(start: Vector3i, shares: Dictionary[Vector3i, float],
 			var next := position + direction
 			if not FluidConnections.connects(_world, position, direction):
 				continue
-			if _vessels.has(next):
-				match FluidPorts.role_at(_world, next, -direction):
+			var machine: FluidMachine = _machines.get(Footprints.base_of(_world, next))
+			if machine:
+				var setting := FluidPorts.setting_at(_world, next, -direction)
+				match FluidPorts.role_of(setting):
 					FluidPorts.Role.OUT:
-						network.add_source(_vessels[next])
+						network.add_source(machine.output_for(setting))
 					FluidPorts.Role.IN:
-						network.add_sink(_vessels[next])
+						network.add_sink(machine.input)
 			elif _conduit_ids.has(next) and not _network_at.has(next) \
 					and _compatible(network, next, shares, fluids):
 				_network_at[next] = network
@@ -192,16 +210,21 @@ func _build_pipe_network(start: Vector3i, shares: Dictionary[Vector3i, float],
 	return network
 
 
-## Adds a direct network for every out port of the machine at [param
-## position] that touches another machine's in port.
-func _link_machines(position: Vector3i) -> void:
-	for direction in FluidPorts.faces(_world, position):
-		var next := position + direction
-		if FluidPorts.role_at(_world, position, direction) == FluidPorts.Role.OUT \
-				and _vessels.has(next) and FluidConnections.connects(_world, position, direction):
+## Adds a direct network for every out port of the machine at [param base]
+## that touches another machine's in port.
+func _link_machines(base: Vector3i) -> void:
+	var machine := _machines[base]
+	var type := _world.get_block_type(base)
+	for port in FluidPorts.ports(_world, base):
+		var setting := FluidPorts.setting_of(_world, base, port)
+		var side := Footprints.side_towards(type, port)
+		var other: FluidMachine = _machines.get(Footprints.base_of(_world, base + port))
+		if FluidPorts.role_of(setting) != FluidPorts.Role.OUT or side.is_empty() or other == null:
+			continue
+		if FluidConnections.connects(_world, base + side[0], side[1]):
 			var link := FluidNetwork.new()
-			link.add_source(_vessels[position])
-			link.add_sink(_vessels[next])
+			link.add_source(machine.output_for(setting))
+			link.add_sink(other.input)
 			_networks.append(link)
 
 

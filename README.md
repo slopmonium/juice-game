@@ -5,7 +5,7 @@ A 3D RTS / factory hybrid on floating voxel islands, made with Godot 4.8
 and bright like a box of plastic toys: berries go in, juice comes out.
 
 Right now: a 16x16 floating grass island with berry bushes, and a build menu
-for the first factory parts: juicers, pipes and tanks. Drag empty space to
+for the first factory parts: juicers, pipes, tanks and distilleries. Drag empty space to
 orbit the camera (horizontal drag spins, vertical drag tilts between 20° and
 80°). Zoom with the mouse wheel, a trackpad pinch or a two-finger pinch.
 
@@ -20,7 +20,8 @@ slides along the rail under the chosen key):
 | **Juicer** | Puts a juicer on a berry bush | Nothing |
 | **Pipe** | Puts a pipe on the face you tap | Lays a straight line of pipes (up to 64) |
 | **Tank** | Puts a tank on the face you tap | Nothing |
-| **Remove** | Removes a juicer (the bush comes back), pipe or tank | Nothing |
+| **Distillery** | Puts a distillery (two blocks tall) on the face you tap | Nothing |
+| **Remove** | Removes a juicer (the bush comes back), pipe, tank or distillery | Nothing |
 
 A white box shows where the block will go; a red dashed one means it can't go
 there. Dragging empty space always orbits, whatever the tool. Building is
@@ -32,6 +33,15 @@ holds 100 ml itself; its press works up and down while it can. A tank holds
 100 L and shows how full it is; a pipe holds 100 ml, and bands of juice flow
 along its window away from the machine feeding it while juice is moving.
 
+A distillery is a two-block column: a wide glass drum of juice below, a
+narrow glass column in a blue condenser coil above, and a blue plate that
+works up and down inside while it runs. It splits Berry Juice into **Berry
+Concentrate** (plum) and **Water** (aqua), 1 part to 9: it takes up to 10 ml
+of juice a tick (200 ml/s, the output of five juicers) and makes 1 ml of
+concentrate and 9 ml of water for every 10 ml. It keeps juice, concentrate and
+water apart, holding up to 1 L of each, and waits when either product has
+no room. Tapping either of its cells acts on the whole distillery.
+
 ### Ports
 
 Machines take fluid in and send it out through ports on their sides, all
@@ -39,8 +49,14 @@ drawn the same way at pipe height: a **teal collar** takes fluid **in**, an
 **orange collar** sends it **out**, and a small grey cap marks a side that
 could have a port but is **off**. A juicer has a port on each of its four
 sides, all Out to begin with; a tank has one on each side and on top, all In
-to begin with. Pipes have no ports: they join any pipe next to them and any
-port facing them, and nothing else.
+to begin with. A distillery has one on each side of its lower block and one
+on top of its tower: juice In at the back, Concentrate out on the left, Water
+out on the right, the front and top off. Pipes have no ports: they join any
+pipe next to them and any port facing them, and nothing else.
+
+A machine that makes several fluids has one Out setting per fluid, so each
+Out side sends one of them: a distillery's sides go Off, In, Concentrate,
+Water. Its Out collars wear a band of the fluid they send.
 
 Fluid only moves one way, from an Out to an In. Each run of connected pipes
 carries fluid from the machines whose Out sides touch it to the machines
@@ -55,13 +71,16 @@ it fills from one side and drains from the other. A port moves at most
 Tapping a block with Look opens its menu on the card in the top corner, made
 of the sections that apply to it: a juicer shows what it makes, whether it
 is working (or why it is waiting) and how full it is; a tank shows its
-contents with a gauge; a pipe shows what its run of pipes carries and whether
-it is flowing. Every machine with ports ends with the same row: a **Ports**
+contents with a gauge; a distillery shows what it splits, into what and how
+fast, whether it is working (or what it waits for), and a gauge each for its
+juice, concentrate and water; a pipe shows what its run of pipes carries and
+whether it is flowing. Every machine with ports ends with the same row: a **Ports**
 button and how many sides are In and Out.
 
 **Ports** switches the card to ports mode: a chip floats beside each side
 that can have a port, named as you see it (Front, Right, Back, Left, Top),
-and tapping a chip switches that side Off, In, Out and round again. The
+and tapping a chip switches that side Off, In, Out and round again (on a
+distillery, Off, In, Concentrate, Water, with a dot of the fluid's colour). The
 chips follow the camera as you orbit. **Done**, Escape or tapping another
 block goes back to the menu.
 
@@ -84,16 +103,16 @@ Every file does one job, and the pieces only meet in `src/main.gd`.
 
 | Folder | What it does |
 | --- | --- |
-| `src/voxel/blocks/` | Block definitions: `BlockType` (data), `BlockAppearance` (how a block becomes geometry: `CubeAppearance` or `ModelAppearance`), `BlockModel` (base for custom models), `BlockState` (per-block runtime state), `BlockCatalog` / `BlockRegistry` (numeric ids; 0 is air) |
+| `src/voxel/blocks/` | Block definitions: `BlockType` (data), `BlockAppearance` (how a block becomes geometry: `CubeAppearance` or `ModelAppearance`), `BlockModel` (base for custom models), `BlockState` (per-block runtime state), `BlockCatalog` / `BlockRegistry` (numeric ids; 0 is air), `Footprints` / `PartState` (blocks bigger than one cell) |
 | `src/voxel/world/` | `VoxelWorld`: block ids and states in 16³ `ChunkData`, announcing changes through `block_changed`. `VoxelRaycast` / `VoxelPicker`: grid raycasts for pointer picking, with no physics engine |
 | `src/voxel/meshing/` | `ChunkMesher` asks each block's appearance to add its geometry to a `MeshBatch` (one surface per material). `RoundedCubeBuilder` makes the rounded cubes. `BlockTextureArray` packs every cube texture into one texture array, so all cubes share one material. `VoxelWorldRenderer` keeps a mesh per chunk and rebuilds changed ones |
-| `src/blocks/` | Concrete blocks with code: the berry bush model and state, the juicer, pipe and tank models, and `PortCollarModel` (a machine's port collars) |
+| `src/blocks/` | Concrete blocks with code: the berry bush model and state, the juicer, pipe, tank and distillery models, and `PortCollarModel` (a machine's port collars) |
 | `src/simulation/` | `SimulationClock`: a fixed 20 ticks a second, separate from the frame rate (`advance(n)` runs ticks at once, for tests) |
-| `src/fluids/` | `FluidType` (a liquid), `FluidBlockSpec` (what a block holds, makes and which sides can have ports), `FluidPorts` / `FluidPortState` (what each side is set to), `FluidConnections` (what joins what), `FluidVessel` (one machine's own contents), `FluidNetwork` (a run of pipes, or a direct link, moving fluid from Out sides to In sides, with `FluidShare` splitting it fairly), `FluidSystem` (builds them and runs each tick), `FluidLevelRenderer` (the fill level inside tanks), `FluidFlow` (how far each pipe is from the port feeding it) and `FluidFlowRenderer` (the moving bands in pipe windows) |
+| `src/fluids/` | `FluidType` (a liquid), `FluidBlockSpec` (what a block holds, makes and which sides can have ports), `FluidPorts` / `FluidPortState` (what each side is set to), `FluidConnections` (what joins what), `FluidMachine` (a machine's `FluidVessel`s and what its ports fill and draw from), `FluidProcess` in `processes/` (`ProduceProcess`, `SplitProcess`), `FluidNetwork` (a run of pipes, or a direct link, moving fluid from Out sides to In sides, with `FluidShare` splitting it fairly), `FluidSystem` (builds them and runs each tick), `FluidLevelRenderer` (the fill level inside tanks and the distillery's drum), `FluidFlow` (how far each pipe is from the port feeding it) and `FluidFlowRenderer` (the moving bands in pipe windows) |
 | `src/building/` | `BuildMenu` / `BuildItem` (what the toolbar offers), `PlacementRule` (`AdjacentPlacement`: in front of a face; `ReplacePlacement`: swaps one block for another), `BlockBuilder` (checks and applies building and removing), `BuildLine` (cells of a dragged line) |
 | `src/tools/` | One class per tool (`InspectTool`, `BuildTool`, `RemoveTool`, all `WorldTool`s); `ToolController` forwards pointer events to the active one |
 | `src/view/` | `CellHighlighter` (preview boxes), `BlockSelection`, `BlockDescriber` (a block's menu as a `BlockDescription`, from the `MenuSection`s in `menu/`), `PortEditing` (whether ports mode is open), `SideNames` (camera-relative side names), the motion pieces (below) and `SkyBackdrop` |
-| `src/ui/` | `GameTheme` (fonts and panel styles), `ToolTray` (`ToolKey`s and a `ToolRail`), `BlockInfoPanel` (the menu card) with a `FillGauge`, and `PortChips` (a `PortChip` beside each side in ports mode) |
+| `src/ui/` | `GameTheme` (fonts and panel styles), `ToolTray` (`ToolKey`s and a `ToolRail`), `BlockInfoPanel` (the menu card) with a `MenuBody` of lines and `FillGauge`s, and `PortChips` (a `PortChip` beside each side in ports mode) |
 | `src/style/` | `Palette`: the Squeezeworks colours, the only place colours are defined |
 | `src/camera/`, `src/input/` | `OrbitCameraRig`; `PointerGestures` (mouse and touch become press, drag, pinch and wheel); `WorldPointerController` (dragging empty space orbits, pressing, dragging and releasing on a block go to the active tool) |
 | `src/world_gen/` | `FloatingIslandGenerator` |
@@ -167,13 +186,29 @@ catalog order.
 the other berries stay where they were. Nothing calls this from the UI yet:
 a future tool can call it.
 
+### Big blocks
+
+A block type's `footprint_size` says how many cells it fills (the
+distillery is `Vector3i(1, 2, 1)`). Its own cell, the base, is the lowest
+corner; `BlockBuilder` fills the other cells with `part` blocks whose
+`PartState` points back to the base, builds only when they are all free, and
+removes them all together. `Footprints` finds a cell's base, so picking,
+selecting, removing, describing and fluid ports work from any cell of the
+block, and the highlight boxes cover all of it. The base's model draws the
+whole block.
+
 ### Fluids
 
-Each machine with a `fluid` spec (`FluidBlockSpec`) has a `FluidVessel` for
-its own contents. Pipes (specs with `conduit` set) join into `FluidNetwork`s,
+Each machine with a `fluid` spec (`FluidBlockSpec`) has a `FluidMachine`:
+the `FluidVessel` its In ports fill and the vessels its Out ports draw from.
+A tank or a juicer has one vessel for both; a machine whose process takes
+fluid in keeps that apart from each fluid it makes, each vessel only taking
+its own fluid. The spec's `process` (`FluidProcess`) is what the machine does
+each tick: `ProduceProcess` makes a fluid from nothing (a juicer),
+`SplitProcess` splits one into several by a recipe (a distillery). Pipes (specs with `conduit` set) join into `FluidNetwork`s,
 which pool what their pipes hold; a network's sources are the vessels whose
 Out ports touch it and its sinks those whose In ports do. Each tick, machines
-make fluid into their own vessels, then each network gives what it holds to
+run their processes, then each network gives what it holds to
 its sinks and takes what it has room for from its sources, both split fairly
 by `FluidShare` and limited by each port's rate. An Out port against another
 machine's In port is a network with no pipes, which passes fluid straight
@@ -184,29 +219,35 @@ Networks are rebuilt when a fluid block is built or removed, or a port is
 switched. Machines keep their contents through a rebuild; pipes keep their
 share of what their old network held, and a new block starts empty.
 
-A port's side and its setting live in data: the spec lists `port_faces` and
-`default_port_role`, and the block's `FluidPortState` (its `state_template`)
-keeps the player's changes. `FluidPorts` reads and switches them; switching
-one announces a block change, which re-meshes the collars and rebuilds the
-networks.
+A port's side and its setting live in data: the spec's `ports` names each
+port by the cell just outside it, as an offset from the base (for a one-cell
+machine, the side's direction; a distillery's top port is `Vector3i(0, 2,
+0)`), with the setting it starts with. Settings are 0 Off, 1 In, then 2, 3...
+Out for each of the machine's outputs in order. The block's `FluidPortState`
+(its `state_template`) keeps the player's changes. `FluidPorts` reads and
+switches them; switching one announces a block change, which re-meshes the
+collars and rebuilds the networks.
 
 ### Adding a machine
 
 1. Make a `BlockType` with a `ModelAppearance` (a `CompositeModel` can stack
    existing models, as the juicer does with its tub and the bush) and, if it holds or
-   makes fluid, a `FluidBlockSpec` (`capacity_ml`, `production_ml_per_tick`,
-   `produced_fluid`, and the `level_*` values to show a fill level). For
-   ports, list `port_faces` and a `default_port_role`, set `state_template`
-   to a `FluidPortState`, and add a `PortCollarModel` part to its
-   `CompositeModel` (`body_reach` is how far its body reaches from the
-   cell's centre). Set `removable`, and `removes_to` if removing it should
+   makes fluid, a `FluidBlockSpec` (`capacity_ml`, a `process`, and the
+   `level_*` values to show a fill level). For ports, fill in `ports`, set
+   `state_template` to a `FluidPortState`, and add a `PortCollarModel` part
+   to its `CompositeModel` (`body_reach` is how far its body reaches from the
+   cell's centre). For a machine bigger than one cell, set
+   `footprint_size`. Set `removable`, and `removes_to` if removing it should
    leave a block behind.
 2. Append it to `content/block_catalog.tres`.
 3. Add a `BuildItem` for it to `content/build_menu.tres` with an icon
    (`tools/generate_brand_assets.py` draws the current ones; add a drawing
    there) and a placement rule. Take colours from `Palette`.
-4. New fluids are `FluidType` resources in `content/fluids/`.
-5. Its menu comes from the `MenuSection`s that apply to it (what it makes,
-   what it holds, its ports). For something new to show, such as an
+4. New fluids are `FluidType` resources in `content/fluids/` (a
+   `short_name` is used on port chips), with their colour in `Palette`.
+   New ways of handling fluid are `FluidProcess` subclasses in
+   `src/fluids/processes/`.
+5. Its menu comes from the `MenuSection`s that apply to it (what it makes
+   or splits, what it holds, its ports). For something new to show, such as an
    extractor's rate, add a `MenuSection` in `src/view/menu/` and list it in
    `BlockDescriber.standard`.

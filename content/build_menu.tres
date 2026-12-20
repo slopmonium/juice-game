@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildMenu" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="BuildMenu" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://src/building/build_menu.gd" id="1"]
 [ext_resource type="Script" path="res://src/building/build_item.gd" id="2"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://content/icons/juicer.svg" id="5"]
 [ext_resource type="Texture2D" path="res://content/icons/pipe.svg" id="6"]
 [ext_resource type="Texture2D" path="res://content/icons/tank.svg" id="7"]
+[ext_resource type="Texture2D" path="res://content/icons/distillery.svg" id="8"]
 
 [sub_resource type="Resource" id="on_bush"]
 script = ExtResource("4")
@@ -37,6 +38,13 @@ icon = ExtResource("7")
 block = &"tank"
 placement = SubResource("next_to_face")
 
+[sub_resource type="Resource" id="distillery"]
+script = ExtResource("2")
+display_name = "Distillery"
+icon = ExtResource("8")
+block = &"distillery"
+placement = SubResource("next_to_face")
+
 [resource]
 script = ExtResource("1")
-items = Array[ExtResource("2")]([SubResource("juicer"), SubResource("pipe"), SubResource("tank")])
+items = Array[ExtResource("2")]([SubResource("juicer"), SubResource("pipe"), SubResource("tank"), SubResource("distillery")])

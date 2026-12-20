@@ -3,8 +3,10 @@ class_name FluidConnections
 ## simulation and by models that draw connections (pipes).
 
 
+## The fluid spec of the block filling [param position] (a part of a big
+## machine gives the machine's).
 static func spec_at(world: VoxelWorld, position: Vector3i) -> FluidBlockSpec:
-	var type := world.get_block_type(position)
+	var type := Footprints.type_at(world, position)
 	return type.fluid if type else null
 
 
@@ -17,6 +19,8 @@ static func connects(world: VoxelWorld, position: Vector3i, direction: Vector3i)
 	var there := spec_at(world, position + direction)
 	if here == null or there == null:
 		return false
+	if Footprints.base_of(world, position) == Footprints.base_of(world, position + direction):
+		return false  # Two cells of one machine.
 	if here.conduit and there.conduit:
 		return true
 	var leaving := FluidPorts.role_at(world, position, direction)

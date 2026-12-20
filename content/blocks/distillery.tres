@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="BlockType" load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://src/voxel/blocks/block_type.gd" id="1"]
+[ext_resource type="Script" path="res://src/voxel/blocks/model_appearance.gd" id="2"]
+[ext_resource type="Script" path="res://src/voxel/blocks/composite_model.gd" id="3"]
+[ext_resource type="Script" path="res://src/voxel/blocks/model_part.gd" id="4"]
+[ext_resource type="Script" path="res://src/blocks/distillery/distillery_model.gd" id="5"]
+[ext_resource type="Script" path="res://src/blocks/distillery/distillery_plate_model.gd" id="6"]
+[ext_resource type="Script" path="res://src/blocks/ports/port_collar_model.gd" id="7"]
+[ext_resource type="Script" path="res://src/voxel/blocks/moving_part.gd" id="8"]
+[ext_resource type="Script" path="res://src/fluids/fluid_block_spec.gd" id="9"]
+[ext_resource type="Script" path="res://src/fluids/fluid_port_state.gd" id="10"]
+[ext_resource type="Script" path="res://src/fluids/processes/split_process.gd" id="11"]
+[ext_resource type="Material" path="res://content/materials/machine.tres" id="12"]
+[ext_resource type="Material" path="res://content/materials/glass.tres" id="13"]
+[ext_resource type="Resource" path="res://content/fluids/berry_juice.tres" id="14"]
+[ext_resource type="Resource" path="res://content/fluids/berry_concentrate.tres" id="15"]
+[ext_resource type="Resource" path="res://content/fluids/water.tres" id="16"]
+[ext_resource type="Script" path="res://src/fluids/fluid_type.gd" id="17"]
+
+[sub_resource type="Resource" id="body"]
+script = ExtResource("5")
+body_material = ExtResource("12")
+glass_material = ExtResource("13")
+
+[sub_resource type="Resource" id="body_part"]
+script = ExtResource("4")
+model = SubResource("body")
+
+[sub_resource type="Resource" id="ports_model"]
+script = ExtResource("7")
+material = ExtResource("12")
+body_reach = 0.34
+body_top = 0.92
+
+[sub_resource type="Resource" id="ports_part"]
+script = ExtResource("4")
+model = SubResource("ports_model")
+
+[sub_resource type="Resource" id="model"]
+script = ExtResource("3")
+parts = Array[ExtResource("4")]([SubResource("body_part"), SubResource("ports_part")])
+
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("2")
+model = SubResource("model")
+
+[sub_resource type="Resource" id="plate"]
+script = ExtResource("6")
+material = ExtResource("12")
+
+[sub_resource type="Resource" id="plate_part"]
+script = ExtResource("8")
+model = SubResource("plate")
+travel = Vector3(0, -0.4, 0)
+period = 2.4
+
+[sub_resource type="Resource" id="ports"]
+script = ExtResource("10")
+
+[sub_resource type="Resource" id="process"]
+script = ExtResource("11")
+input = ExtResource("14")
+input_ml_per_tick = 10
+products = Array[ExtResource("17")]([ExtResource("15"), ExtResource("16")])
+product_ml_per_tick = Array[int]([1, 9])
+
+[sub_resource type="Resource" id="fluid"]
+script = ExtResource("9")
+capacity_ml = 1000
+process = SubResource("process")
+ports = Dictionary[Vector3i, int]({
+Vector3i(0, 0, -1): 1,
+Vector3i(-1, 0, 0): 2,
+Vector3i(1, 0, 0): 3,
+Vector3i(0, 0, 1): 0,
+Vector3i(0, 2, 0): 0
+})
+level_radius = 0.32
+level_bottom = 0.13
+level_top = 0.87
+
+[resource]
+script = ExtResource("1")
+id = &"distillery"
+display_name = "Distillery"
+appearance = SubResource("appearance")
+occludes = false
+footprint_size = Vector3i(1, 2, 1)
+state_template = SubResource("ports")
+fluid = SubResource("fluid")
+moving_part = SubResource("plate_part")
+removable = true

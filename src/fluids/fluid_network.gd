@@ -13,9 +13,9 @@ var amount_ml := 0
 var capacity_ml := 0
 ## The pipes, in no particular order.
 var positions: Array[Vector3i] = []
-## Machines feeding the network, with how many out ports each has onto it.
+## Vessels feeding the network, with how many out ports each has onto it.
 var sources: Dictionary[FluidVessel, int] = {}
-## Machines the network feeds, with how many in ports each has onto it.
+## Vessels the network feeds, with how many in ports each has onto it.
 var sinks: Dictionary[FluidVessel, int] = {}
 ## Millilitres the last tick moved in or out.
 var moved_ml := 0

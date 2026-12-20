@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BlockType" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/voxel/blocks/block_type.gd" id="1"]
+[ext_resource type="Script" path="res://src/voxel/blocks/part_state.gd" id="2"]
+
+[sub_resource type="Resource" id="state"]
+script = ExtResource("2")
+
+[resource]
+script = ExtResource("1")
+id = &"part"
+display_name = "Part"
+occludes = false
+state_template = SubResource("state")

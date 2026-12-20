@@ -15,6 +15,7 @@ func run(check: Callable, tree: SceneTree) -> void:
 	_tree = tree
 	_test_volumes()
 	_test_descriptions()
+	_test_distillery_menu()
 	_test_port_editing()
 	_test_side_names()
 	_test_flow_runs_away_from_juicers()
@@ -56,7 +57,7 @@ func _test_descriptions() -> void:
 	builder.build(_item(&"tank"), Vector3i(3, 1, 0))
 	var describer := BlockDescriber.standard(world, fluids)
 	var tank := describer.describe(Vector3i(3, 1, 0))
-	_check.call(tank.title == "Tank" and tank.plain_lines()[0] == "Empty, holds 100 L" and tank.gauge == 0.0,
+	_check.call(tank.title == "Tank" and tank.plain_lines()[0] == "Empty, holds 100 L" and tank.gauges[0].fraction == 0.0 and tank.gauges[0].after_line == 1,
 			"an empty tank's menu says how much it holds, with a gauge")
 	_check.call(tank.lines[0][1] == "100 L", "amounts are the emphasized parts of a line")
 	_check.call(tank.port_summary == "5 in · 0 out" and tank.has_ports,
@@ -72,13 +73,41 @@ func _test_descriptions() -> void:
 			"a juicer's menu shows its rate, whether it is working, its contents and its ports: %s" % [juicer])
 	var pipe := describer.describe(Vector3i(1, 1, 0))
 	_check.call(pipe.plain_lines()[1].ends_with(" in 1 pipe, holds 100 ml") and not pipe.has_ports
-			and pipe.gauge >= 0.0, "a pipe's menu shows what its run carries, and has no ports: %s" % [pipe.plain_lines()])
-	for face in FluidPorts.faces(world, Vector3i(0, 1, 0)):
-		FluidPorts.set_role(world, Vector3i(0, 1, 0), face, FluidPorts.Role.OFF)
+			and pipe.gauges.size() == 1, "a pipe's menu shows what its run carries, and has no ports: %s" % [pipe.plain_lines()])
+	for face in FluidPorts.ports(world, Vector3i(0, 1, 0)):
+		FluidPorts.set_setting(world, Vector3i(0, 1, 0), face, FluidPorts.Role.OFF)
 	for i in 60:
 		fluids.tick()
 	_check.call(describer.describe(Vector3i(0, 1, 0)).plain_lines()[1] == "Waiting: no side is set to Out",
 			"a full juicer with no outputs says why it waits")
+
+
+func _test_distillery_menu() -> void:
+	var s := _setup()
+	var world: VoxelWorld = s[0]
+	var fluids: FluidSystem = s[1]
+	var builder: BlockBuilder = s[2]
+	var at := Vector3i(6, 1, 0)
+	builder.build(_item(&"distillery"), at)
+	var describer := BlockDescriber.standard(world, fluids)
+	fluids.get_machine(at).input.add(preload("res://content/fluids/berry_juice.tres"), 500)
+	fluids.tick()
+	var menu := describer.describe(at + Vector3i.UP)
+	var lines := menu.plain_lines()
+	_check.call(menu.title == "Distillery" and lines[0] == "Splits up to 200 ml/s of Berry Juice"
+			and lines[1] == "into 20 ml/s of Berry Concentrate and 180 ml/s of Water" and lines[2] == "Working",
+			"a distillery's menu says what it splits into, and that it works: %s" % [lines])
+	_check.call(menu.lines[1][1] == "20 ml/s" and menu.lines[1][3] == "180 ml/s", "both rates are emphasized")
+	_check.call(lines.slice(3) == PackedStringArray(["Berry Juice 490 ml of 1 L", "Berry Concentrate 1 ml of 1 L",
+			"Water 9 ml of 1 L"]) and menu.gauges.size() == 3 and menu.gauges[2].after_line == 6,
+			"it shows each thing it holds with its own gauge: %s" % [lines.slice(3)])
+	_check.call(menu.port_summary == "1 in · 2 out"
+			and menu.port_settings == PackedStringArray(["Off", "In", "Concentrate", "Water"]),
+			"its ports row and ports mode name the products")
+	fluids.get_machine(at).input.remove(490)
+	fluids.tick()
+	fluids.tick()
+	_check.call(describer.describe(at).plain_lines()[2] == "Waiting for Berry Juice", "an empty distillery says what it waits for")
 
 
 func _test_port_editing() -> void:

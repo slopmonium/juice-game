@@ -16,6 +16,12 @@ const CLAY := Color("c98b52")
 const CLAY_DEEP := Color("9a6236")
 const JUICE := Color("ee3350")
 const JUICE_DEEP := Color("a81d36")
+## Berry Concentrate: a deep plum, clearly "more berry" and unlike juice red.
+const CONCENTRATE := Color("8e3fb8")
+const CONCENTRATE_DEEP := Color("5e2380")
+## Water: a pale clear aqua, lighter than the blue pipes.
+const WATER := Color("9fe3ff")
+const WATER_DEEP := Color("3fa9d6")
 const YELLOW := Color("ffc928")
 const YELLOW_DEEP := Color("e39a0c")
 const BLUE := Color("3d8be8")

@@ -24,7 +24,6 @@ func describe(cell: Vector3i, _type: BlockType, description: BlockDescription) -
 	if network.fluid and network.amount_ml > 0:
 		description.add_line([network.fluid.display_name + " ", VolumeFormat.text(network.amount_ml),
 				run + ", holds " + VolumeFormat.text(network.capacity_ml)])
-		description.gauge_color = network.fluid.color
 	else:
 		description.add_line(["Empty", "", run + ", holds " + VolumeFormat.text(network.capacity_ml)])
-	description.gauge = network.get_fill_fraction()
+	description.add_gauge(network.get_fill_fraction(), network.fluid.color if network.fluid else Color.WHITE)

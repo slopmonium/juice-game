@@ -4,20 +4,21 @@ extends Resource
 ## every neighbouring conduit and pass fluid along; machines keep their own
 ## fluid and connect only through their ports (see [FluidPorts]).
 
-## Fluid the block holds when full, in millilitres.
+## Fluid the block holds when full, in millilitres (each of a machine's
+## vessels holds this much).
 @export var capacity_ml := 0
-## Fluid the block adds to its network every tick (0 for pipes and tanks).
-@export var production_ml_per_tick := 0
-@export var produced_fluid: FluidType
+## What the machine does each tick (makes or splits fluid); empty for pipes
+## and tanks.
+@export var process: FluidProcess
 
 @export_group("Ports")
 ## Whether the block is a conduit: it opens on every side and its fluid
 ## belongs to the pipe network it is part of.
 @export var conduit := false
-## Sides of a machine that can have a port, as outward directions.
-@export var port_faces: Array[Vector3i] = []
-## What those sides start as when the machine is placed.
-@export var default_port_role := FluidPorts.Role.OFF
+## The machine's ports, each named by the cell just outside it (as an
+## offset from the base cell; for a one-cell machine, the side's direction),
+## with the setting it starts with (see [FluidPorts]).
+@export var ports: Dictionary[Vector3i, int] = {}
 ## The most a port moves each tick, in millilitres.
 @export var port_rate_ml_per_tick := 50
 
@@ -33,6 +34,19 @@ extends Resource
 ## that shows the fluid flowing; 0 for blocks without one.
 @export var flow_window_offset := 0.0
 @export var flow_window_width := 0.09
+
+
+## The fluids the machine makes, in the order Out ports pick them.
+func get_outputs() -> Array[FluidType]:
+	if process:
+		return process.get_outputs()
+	return []
+
+
+## How many different things its Out ports can send (at least one: a tank
+## sends what it holds).
+func get_output_count() -> int:
+	return maxi(1, get_outputs().size())
 
 
 func shows_flow() -> bool:

@@ -6,8 +6,7 @@ extends PanelContainer
 ## setting); Done, Escape or choosing another block turns it back.
 
 @export var title: Label
-@export var details: RichTextLabel
-@export var gauge: FillGauge
+@export var body: MenuBody
 @export var mode_button: Button
 @export var port_summary: Label
 
@@ -63,14 +62,8 @@ func _refresh() -> void:
 
 func _show_menu(description: BlockDescription) -> void:
 	title.text = description.title
-	var text := PackedStringArray()
-	for parts in description.lines:
-		text.append(_line(parts))
-	details.text = "\n".join(text)
-	details.visible = not text.is_empty()
-	gauge.visible = description.gauge >= 0.0
-	gauge.fraction = maxf(description.gauge, 0.0)
-	gauge.color = description.gauge_color
+	body.show_lines(description.lines, description.gauges)
+	body.visible = not description.lines.is_empty()
 	mode_button.visible = description.has_ports
 	mode_button.text = "Ports"
 	port_summary.visible = description.has_ports
@@ -79,18 +72,16 @@ func _show_menu(description: BlockDescription) -> void:
 
 func _show_ports_mode(description: BlockDescription) -> void:
 	title.text = description.title + " ports"
-	details.text = "Tap a side to switch it\n" + _line(["", "Off", " » ", "In", " » ", "Out"])
-	details.visible = true
-	gauge.visible = false
+	body.show_lines([PackedStringArray(["Tap a side to switch it"]), _cycle_line(description)], [])
+	body.visible = true
 	mode_button.visible = true
 	mode_button.text = "Done"
 	port_summary.visible = false
 
 
-## A line's parts, alternating plain and emphasized, as card text.
-static func _line(parts: PackedStringArray) -> String:
-	var line := ""
-	for i in parts.size():
-		var part := parts[i].replace("[", "[lb]")
-		line += part if i % 2 == 0 else "[b][color=#%s]%s[/color][/b]" % [Palette.INK.to_html(false), part]
-	return line
+## The settings a side goes through, in order: "Off » In » Out".
+static func _cycle_line(description: BlockDescription) -> PackedStringArray:
+	var parts := PackedStringArray()
+	for i in description.port_settings.size():
+		parts.append_array(["" if i == 0 else " » ", description.port_settings[i]])
+	return parts

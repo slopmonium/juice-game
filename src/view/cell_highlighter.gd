@@ -2,7 +2,8 @@ class_name CellHighlighter
 extends Node3D
 ## Draws see-through boxes with solid edges over cells: a preview of where
 ## something will be built (or why it can't), what will be removed, or what is
-## selected. The edges show through blocks, so a box is never hidden.
+## selected. The edges show through blocks, so a box is never hidden. A box
+## can span several cells, for blocks bigger than one.
 
 enum Style { VALID, INVALID, REMOVE, SELECTED }
 
@@ -21,7 +22,8 @@ const _EDGES := {
 }
 ## Styles whose edges are dashed, so they differ by more than colour.
 const _DASHED := [Style.INVALID]
-const _BOX_SIZE := 1.06
+## How much a box sticks out past its cells.
+const _BOX_MARGIN := 0.06
 const _EDGE_THICKNESS := 0.05
 ## How quickly boxes glide to a new cell; higher is snappier.
 @export var glide_rate := 22.0
@@ -31,14 +33,12 @@ var motion: MotionSettings
 var _pool: Array[MeshInstance3D] = []
 var _fills: Dictionary[int, StandardMaterial3D] = {}
 var _edges: Dictionary[int, StandardMaterial3D] = {}
-var _mesh := BoxMesh.new()
-var _frame := _frame_mesh(_BOX_SIZE, _EDGE_THICKNESS, 1)
-var _dashed_frame := _frame_mesh(_BOX_SIZE, _EDGE_THICKNESS, 4)
+## Box, frame and dashed-frame meshes for each box size, made when first needed.
+var _meshes: Dictionary[Vector3i, Array] = {}
 var _targets: Array[Vector3] = []
 
 
 func _ready() -> void:
-	_mesh.size = Vector3.ONE * _BOX_SIZE
 	for style: int in _FILLS:
 		_fills[style] = _material(_FILLS[style], false)
 		_edges[style] = _material(_EDGES[style], true)
@@ -56,15 +56,14 @@ func _material(color: Color, on_top: bool) -> StandardMaterial3D:
 	return material
 
 
-## Shows one box per cell; [param styles] has one [enum Style] per cell.
-func show_cells(cells: Array[Vector3i], styles: Array[int]) -> void:
+## Shows one box per cell; [param styles] has one [enum Style] per cell, and
+## [param sizes] how many cells each box spans from its cell (one by default).
+func show_cells(cells: Array[Vector3i], styles: Array[int], sizes: Array[Vector3i] = []) -> void:
 	while _pool.size() < cells.size():
 		var node := MeshInstance3D.new()
 		node.visible = false
-		node.mesh = _mesh
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var edges := MeshInstance3D.new()
-		edges.mesh = _frame
 		edges.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(edges)
 		add_child(node)
@@ -75,13 +74,16 @@ func show_cells(cells: Array[Vector3i], styles: Array[int]) -> void:
 		var was_visible := node.visible
 		node.visible = i < cells.size()
 		if node.visible:
-			_targets[i] = Vector3(cells[i]) + Vector3.ONE * 0.5
-			if not was_visible:
+			var size: Vector3i = sizes[i] if i < sizes.size() else Vector3i.ONE
+			var meshes := _meshes_for(size)
+			_targets[i] = Vector3(cells[i]) + Vector3(size) * 0.5
+			if not was_visible or node.mesh != meshes[0]:
 				node.position = _targets[i]  # A new box appears in place.
+			node.mesh = meshes[0]
 			node.material_override = _fills[styles[i]]
 			var edges := node.get_child(0) as MeshInstance3D
 			edges.material_override = _edges[styles[i]]
-			edges.mesh = _dashed_frame if styles[i] in _DASHED else _frame
+			edges.mesh = meshes[2] if styles[i] in _DASHED else meshes[1]
 
 
 func _process(delta: float) -> void:
@@ -91,8 +93,18 @@ func _process(delta: float) -> void:
 			_pool[i].position = _pool[i].position.lerp(_targets[i], weight)
 
 
-func show_cell(cell: Vector3i, style: int) -> void:
-	show_cells([cell], [style])
+func show_cell(cell: Vector3i, style: int, size := Vector3i.ONE) -> void:
+	show_cells([cell], [style], [size])
+
+
+## [box, frame, dashed frame] for a box spanning [param size] cells.
+func _meshes_for(size: Vector3i) -> Array:
+	if not _meshes.has(size):
+		var box := BoxMesh.new()
+		box.size = Vector3(size) + Vector3.ONE * _BOX_MARGIN
+		_meshes[size] = [box, _frame_mesh(box.size, _EDGE_THICKNESS, 1),
+				_frame_mesh(box.size, _EDGE_THICKNESS, 4)]
+	return _meshes[size]
 
 
 func clear() -> void:
@@ -100,9 +112,10 @@ func clear() -> void:
 		node.visible = false
 
 
-## The 12 edges of a cube of [param size] centred on the origin, as thin
-## bars, each cut into [param dashes] dashes (1 for solid edges).
-static func _frame_mesh(size: float, thickness: float, dashes: int) -> ArrayMesh:
+## The 12 edges of a box of [param size] centred on the origin, as thin
+## bars, each cut into [param dashes] dashes per block of length (1 for
+## solid edges).
+static func _frame_mesh(size: Vector3, thickness: float, dashes_per_block: int) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var h := size * 0.5
@@ -112,14 +125,15 @@ static func _frame_mesh(size: float, thickness: float, dashes: int) -> ArrayMesh
 			var a := (axis + 1) % 3
 			var b := (axis + 2) % 3
 			var center := Vector3.ZERO
-			center[a] = h if corner & 1 else -h
-			center[b] = h if corner & 2 else -h
-			var length := size + thickness
+			center[a] = h[a] if corner & 1 else -h[a]
+			center[b] = h[b] if corner & 2 else -h[b]
+			var length := size[axis] + thickness
+			var dashes := 1 if dashes_per_block == 1 else maxi(1, roundi(dashes_per_block * size[axis]))
 			var step := length / (dashes * 2 - 1)
 			for dash in dashes:
 				var lo := center - Vector3(t, t, t)
 				var hi := center + Vector3(t, t, t)
-				lo[axis] = -h - t + dash * 2 * step
+				lo[axis] = -h[axis] - t + dash * 2 * step
 				hi[axis] = lo[axis] + step
 				_add_box(surface, lo, hi)
 	return surface.commit()

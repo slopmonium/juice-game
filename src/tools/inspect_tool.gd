@@ -1,7 +1,7 @@
 class_name InspectTool
 extends WorldTool
 ## Tap a block to select it and see what it is doing; tap empty space to
-## clear the selection.
+## clear the selection. Tapping any cell of a big block selects all of it.
 
 var _pressed := false
 var _pressed_cell := Vector3i.ZERO
@@ -25,7 +25,7 @@ func press(hit: VoxelRaycast.Hit, _screen_position: Vector2) -> void:
 
 func release(_screen_position: Vector2, tap: bool) -> void:
 	if tap and _pressed:
-		context.selection.select(_pressed_cell)
+		context.selection.select(Footprints.base_of(context.world, _pressed_cell))
 	_pressed = false
 
 
@@ -39,6 +39,7 @@ func tap_empty() -> void:
 
 func _show_selection() -> void:
 	if context.selection.active:
-		context.highlighter.show_cell(context.selection.position, CellHighlighter.Style.SELECTED)
+		var cell := context.selection.position
+		context.highlighter.show_cell(cell, CellHighlighter.Style.SELECTED, Footprints.size_at(context.world, cell))
 	else:
 		context.highlighter.clear()

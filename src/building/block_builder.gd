@@ -1,6 +1,9 @@
 class_name BlockBuilder
 extends RefCounted
 ## The rules for building and removing blocks. Tools ask it first, then do.
+## A block bigger than one cell needs all its cells free, and building or
+## removing it fills or empties them all (see [Footprints]). Signals name
+## the block's base cell.
 
 ## A block was built at [param cell].
 signal built(cell: Vector3i)
@@ -17,7 +20,13 @@ func _init(world: VoxelWorld) -> void:
 
 
 func can_build(item: BuildItem, cell: Vector3i) -> bool:
-	return _world.registry.id_of(item.block) >= 0 and item.placement.allows(_world, cell)
+	var id := _world.registry.id_of(item.block)
+	if id < 0 or not item.placement.allows(_world, cell):
+		return false
+	for offset in Footprints.offsets(_world.registry.get_type(id)):
+		if offset != Vector3i.ZERO and _world.get_block(cell + offset) != BlockRegistry.AIR:
+			return false
+	return true
 
 
 ## Builds [param item] at [param cell] if allowed. Returns whether it did.
@@ -25,22 +34,26 @@ func build(item: BuildItem, cell: Vector3i) -> bool:
 	if not can_build(item, cell):
 		return false
 	_world.set_block_named(cell, item.block)
+	Footprints.place_parts(_world, cell)
 	built.emit(cell)
 	return true
 
 
+## Whether the block filling [param cell] (any of its cells) can be removed.
 func can_remove(cell: Vector3i) -> bool:
-	var type := _world.get_block_type(cell)
+	var type := Footprints.type_at(_world, cell)
 	return type != null and type.removable
 
 
-## Removes the block at [param cell] (leaving what its type says it turns
-## into) if allowed. Returns whether it did.
+## Removes the block filling [param cell] (leaving what its type says it
+## turns into) if allowed. Returns whether it did.
 func remove(cell: Vector3i) -> bool:
 	if not can_remove(cell):
 		return false
-	var leaves := _world.get_block_type(cell).removes_to
-	removing.emit(cell)
-	_world.set_block(cell, _world.registry.id_of(leaves) if leaves != &"" else BlockRegistry.AIR)
-	removed.emit(cell)
+	var base := Footprints.base_of(_world, cell)
+	var leaves := _world.get_block_type(base).removes_to
+	removing.emit(base)
+	Footprints.clear_parts(_world, base)
+	_world.set_block(base, _world.registry.id_of(leaves) if leaves != &"" else BlockRegistry.AIR)
+	removed.emit(base)
 	return true

@@ -4,13 +4,16 @@ extends BlockModel
 ## collar on each side set to in, an orange one on each side set to out, and
 ## a small grey cap on each side that could have a port but is off. Collars
 ## sit at pipe height, flush with the cell's side, so a pipe's flange meets
-## them; a short stub reaches back to the machine's body.
+## them; a short stub reaches back to the machine's body. On a machine that
+## makes several fluids, an Out collar wears a band of the fluid it sends.
+## Ports on the upper cells of a tall machine sit on those cells.
 
 @export var material: Material
 ## How far the machine's body reaches from the cell's centre on its sides,
 ## where a side collar's stub starts.
 @export var body_reach := 0.36
-## Height of the top of the body, where a top collar's stub starts.
+## Height of the top of the body, where a top collar's stub starts, in the
+## top cell.
 @export var body_top := 0.96
 ## For machines whose body is lower than the collars (a juicer's tub), a
 ## bracket runs down from each side collar to this height; 0 for none.
@@ -24,12 +27,20 @@ const _CENTER := Vector3(0.5, 0.5, 0.5)
 
 func build(context: BlockMeshContext) -> void:
 	var surface := context.batch.surface(material)
-	for face in FluidPorts.faces(context.world, context.position):
-		var role := FluidPorts.role_at(context.world, context.position, face)
-		_add_port(surface, context.origin, Vector3(face), role)
+	var type := context.world.get_block_type(context.position)
+	if type == null or type.fluid == null:
+		return
+	for port in FluidPorts.ports(context.world, context.position):
+		var side := Footprints.side_towards(type, port)
+		if side.is_empty():
+			continue
+		var setting := FluidPorts.setting_of(context.world, context.position, port)
+		var band := FluidPorts.output_fluid(type.fluid, setting)
+		_add_port(surface, context.origin + Vector3(side[0]), Vector3(side[1]), FluidPorts.role_of(setting),
+				band.color if band else Color.TRANSPARENT)
 
 
-func _add_port(s: MeshSurfaceBuffer, origin: Vector3, d: Vector3, role: FluidPorts.Role) -> void:
+func _add_port(s: MeshSurfaceBuffer, origin: Vector3, d: Vector3, role: FluidPorts.Role, band: Color) -> void:
 	var center := origin + _CENTER
 	var end := center + d * 0.5
 	var start := center + d * (body_reach if d.y == 0.0 else body_top - 0.5)
@@ -48,3 +59,6 @@ func _add_port(s: MeshSurfaceBuffer, origin: Vector3, d: Vector3, role: FluidPor
 	MeshShapes.add_cylinder(s, start - d * 0.02, end - d * collar_depth, 0.11, color.darkened(0.25), 16)
 	MeshShapes.add_cylinder(s, end - d * collar_depth, end, collar_radius, color, 24)
 	MeshShapes.add_cylinder(s, end - d * 0.005, end + d * 0.002, collar_radius * 0.65, color.darkened(0.45), 20)
+	if band.a > 0.0:
+		var middle := end - d * collar_depth * 0.5
+		MeshShapes.add_cylinder(s, middle - d * 0.025, middle + d * 0.025, collar_radius + 0.02, band, 24)

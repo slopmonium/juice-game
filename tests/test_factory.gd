@@ -16,6 +16,7 @@ func run(check: Callable, tree: SceneTree) -> void:
 	_tree = tree
 	_test_clock()
 	_test_building_rules()
+	_test_tall_blocks()
 	_test_build_line()
 	_test_pipe_arms_follow_neighbours()
 	await _test_tools_end_to_end()
@@ -71,6 +72,29 @@ func _test_building_rules() -> void:
 	_check.call(_item(&"pipe").placement.target_cell(hit) == Vector3i(5, 1, 0), "pipes go in front of the face pointed at")
 	hit = VoxelRaycast.cast(world, Vector3(0.5, 5, 0.5), Vector3.DOWN, 10)
 	_check.call(_item(&"juicer").placement.target_cell(hit) == Vector3i(0, 1, 0), "juicers go in the bush pointed at")
+
+
+func _test_tall_blocks() -> void:
+	var s := _setup()
+	var world: VoxelWorld = s[0]
+	var builder: BlockBuilder = s[2]
+	var at := Vector3i(4, 1, 0)
+	var item := _item(&"distillery")
+	world.set_block_named(at + Vector3i(0, 1, 0), &"grass")
+	_check.call(not builder.can_build(item, at), "a tall block needs all its cells free")
+	world.set_block(at + Vector3i(0, 1, 0), BlockRegistry.AIR)
+	_check.call(builder.build(item, at), "a distillery builds with room above it")
+	var top := at + Vector3i.UP
+	_check.call(world.get_block_type(top).id == Footprints.PART and Footprints.base_of(world, top) == at,
+			"its upper cell holds a part that points to it")
+	_check.call(Footprints.size_at(world, top) == Vector3i(1, 2, 1), "either cell knows the whole block's size")
+	_check.call(builder.can_build(_item(&"tank"), top + Vector3i.UP) and not builder.can_build(_item(&"tank"), top),
+			"you can build on top of it but not into it")
+	var removed := []
+	builder.removed.connect(func(cell: Vector3i) -> void: removed.append(cell))
+	_check.call(builder.remove(top), "removing its upper cell removes it")
+	_check.call(world.get_block(at) == BlockRegistry.AIR and world.get_block(top) == BlockRegistry.AIR
+			and removed == [at], "both cells empty, and the removal names its base")
 
 
 func _test_build_line() -> void:

@@ -19,6 +19,9 @@ extends Resource
 @export var pickable: bool = true
 ## Block-local box (0..1 is the full cell) that pointer rays test against.
 @export var pick_bounds: AABB = AABB(Vector3.ZERO, Vector3.ONE)
+## How many cells the block fills along x, y and z, from its own cell
+## upwards and outwards; the other cells hold part blocks (see [Footprints]).
+@export var footprint_size := Vector3i.ONE
 ## Optional template for per-block runtime state, copied for every placed
 ## block. Leave empty for blocks without state.
 @export var state_template: BlockState

@@ -58,10 +58,14 @@ func cancel() -> void:
 func _preview(cells: Array[Vector3i]) -> void:
 	_cells = cells
 	var styles: Array[int] = []
+	var sizes: Array[Vector3i] = []
+	var id := context.world.registry.id_of(item.block)
+	var type := context.world.registry.get_type(id) if id > 0 else null
 	for cell in cells:
 		styles.append(CellHighlighter.Style.VALID if context.builder.can_build(item, cell)
 				else CellHighlighter.Style.INVALID)
-	context.highlighter.show_cells(cells, styles)
+		sizes.append(type.footprint_size if type else Vector3i.ONE)
+	context.highlighter.show_cells(cells, styles, sizes)
 
 
 ## The cell under the pointer in the layer the drag started in, or null.

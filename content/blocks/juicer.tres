@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BlockType" load_steps=22 format=3]
+[gd_resource type="Resource" script_class="BlockType" load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://src/voxel/blocks/block_type.gd" id="1"]
 [ext_resource type="Script" path="res://src/voxel/blocks/model_appearance.gd" id="2"]
@@ -15,6 +15,7 @@
 [ext_resource type="Material" path="res://content/materials/machine.tres" id="11"]
 [ext_resource type="Script" path="res://src/fluids/fluid_port_state.gd" id="14"]
 [ext_resource type="Script" path="res://src/blocks/ports/port_collar_model.gd" id="15"]
+[ext_resource type="Script" path="res://src/fluids/processes/produce_process.gd" id="16"]
 
 [sub_resource type="Resource" id="bush"]
 script = ExtResource("5")
@@ -65,13 +66,21 @@ model = SubResource("model")
 [sub_resource type="Resource" id="ports"]
 script = ExtResource("14")
 
+[sub_resource type="Resource" id="process"]
+script = ExtResource("16")
+fluid = ExtResource("8")
+ml_per_tick = 2
+
 [sub_resource type="Resource" id="fluid"]
 script = ExtResource("7")
 capacity_ml = 100
-production_ml_per_tick = 2
-produced_fluid = ExtResource("8")
-port_faces = Array[Vector3i]([Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)])
-default_port_role = 2
+process = SubResource("process")
+ports = Dictionary[Vector3i, int]({
+Vector3i(1, 0, 0): 2,
+Vector3i(-1, 0, 0): 2,
+Vector3i(0, 0, 1): 2,
+Vector3i(0, 0, -1): 2
+})
 
 [resource]
 script = ExtResource("1")
