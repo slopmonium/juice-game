@@ -1,4 +1,4 @@
-# SCons profile for Juice Game's export templates (Godot 4.8-stable).
+# SCons profile for Squeezeworks' export templates (Godot 4.8-stable).
 # Drafted by audit_project.py from the project's contents. Every switched-off line says why;
 # if the game starts using that feature, switch it back on and regenerate the build profile.
 # Option names are checked against the pinned Godot source by check_options.py.

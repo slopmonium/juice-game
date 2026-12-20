@@ -8,15 +8,20 @@ extends Node3D
 
 var _fluids: FluidSystem
 var _world: VoxelWorld
+var _visibility: CellVisibility
+var _motion: MotionSettings
 var _levels: Dictionary[Vector3i, MeshInstance3D] = {}
 var _targets: Dictionary[Vector3i, float] = {}
 var _materials: Dictionary[FluidType, StandardMaterial3D] = {}
 var _mesh := CylinderMesh.new()
 
 
-func show_fluids(world: VoxelWorld, fluids: FluidSystem) -> void:
+func show_fluids(world: VoxelWorld, fluids: FluidSystem, visibility: CellVisibility = null,
+		motion: MotionSettings = null) -> void:
 	_world = world
 	_fluids = fluids
+	_visibility = visibility
+	_motion = motion
 	_mesh.top_radius = 1.0
 	_mesh.bottom_radius = 1.0
 	_mesh.height = 1.0
@@ -28,7 +33,7 @@ func show_fluids(world: VoxelWorld, fluids: FluidSystem) -> void:
 
 
 func _process(delta: float) -> void:
-	var weight := 1.0 - exp(-smoothing * delta)
+	var weight := 1.0 if _motion and _motion.reduced else 1.0 - exp(-smoothing * delta)
 	for position in _levels:
 		var node := _levels[position]
 		var fill := lerpf(node.get_meta(&"fill", 0.0), _targets.get(position, 0.0), weight)
@@ -71,7 +76,7 @@ func _place(node: MeshInstance3D, position: Vector3i, fill: float) -> void:
 		node.visible = false  # Removed; dropped at the next network rebuild.
 		return
 	var height := (spec.level_top - spec.level_bottom) * fill
-	node.visible = height > 0.002
+	node.visible = height > 0.002 and not (_visibility and _visibility.is_hidden(position))
 	node.position = Vector3(position) + Vector3(0.5, spec.level_bottom + height * 0.5, 0.5)
 	node.scale = Vector3(spec.level_radius, maxf(height, 0.001), spec.level_radius)
 
@@ -80,7 +85,7 @@ func _material_for(fluid: FluidType) -> StandardMaterial3D:
 	if not _materials.has(fluid):
 		var material := StandardMaterial3D.new()
 		material.albedo_color = fluid.color
-		material.roughness = 0.25
-		material.metallic_specular = 0.6
+		material.roughness = 0.35
+		material.metallic_specular = 0.4
 		_materials[fluid] = material
 	return _materials[fluid]

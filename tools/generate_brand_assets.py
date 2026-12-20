@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Draws the Squeezeworks logo, mark and tool icons as SVG (flat fills, ink outlines).
+
+    pip install fonttools uharfbuzz
+    python3 tools/generate_brand_assets.py
+
+Writes content/brand/squeezeworks-logo.svg and -mark.svg, and the tool icons
+in content/icons/. The wordmark is Nunito Black (content/fonts), converted to
+outlines so it looks the same everywhere. Colours are the style guide's
+(src/style/palette.gd).
+"""
+import os
+import tempfile
+import uharfbuzz as hb
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+FONT = os.path.join(ROOT, "content", "fonts", "Nunito-Latin.ttf")
+BRAND = os.path.join(ROOT, "content", "brand")
+ICONS = os.path.join(ROOT, "content", "icons")
+C = dict(ink="#3A3045", paper="#FFFFFF", cream="#FFF8EE", sky_light="#DCF1FF", juice="#FF7A93",
+         juice_deep="#D63E62", butter="#FFE38A", butter_deep="#F2C14E", lilac="#BCA9F5",
+         lilac_deep="#7B62D3", danger_soft="#FFB4A8")
+
+
+def svg(w, h, body, title):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:g} {h:g}" width="{w:g}" height="{h:g}" '
+            f'role="img" aria-label="{title}"><title>{title}</title>{body}</svg>\n')
+
+
+def drop(x, y, scale, angle, s):
+    d = "M0,-9 C3,-4 7,0 7,4 A7,7 0 0 1 -7,4 C-7,0 -3,-4 0,-9 Z"
+    return (f'<path d="{d}" transform="translate({x},{y}) rotate({angle}) scale({scale})" fill="{C["juice"]}" '
+            f'stroke="{C["ink"]}" stroke-width="{s / scale:g}" stroke-linejoin="round"/>')
+
+
+def mark(s=6, uid="m"):
+    """A squashed toy juicer: butter body with a juice window, lilac press, two flying drops (120 x 116)."""
+    o = f'stroke="{C["ink"]}" stroke-width="{s}" stroke-linejoin="round"'
+    return "".join([
+        f'<defs><clipPath id="{uid}b"><rect x="14" y="54" width="92" height="52" rx="18"/></clipPath>',
+        f'<clipPath id="{uid}w"><rect x="32" y="66" width="56" height="22" rx="11"/></clipPath></defs>',
+        f'<rect x="54" y="18" width="12" height="30" rx="4" fill="{C["lilac_deep"]}" {o}/>',
+        f'<rect x="30" y="10" width="60" height="14" rx="7" fill="{C["lilac"]}" {o}/>',
+        f'<g clip-path="url(#{uid}b)"><rect x="14" y="54" width="92" height="52" fill="{C["butter_deep"]}"/>',
+        f'<rect x="14" y="40" width="92" height="56" rx="18" fill="{C["butter"]}"/></g>',
+        f'<rect x="14" y="54" width="92" height="52" rx="18" fill="none" {o}/>',
+        f'<rect x="32" y="66" width="56" height="22" rx="11" fill="{C["cream"]}"/>',
+        f'<rect x="32" y="76" width="56" height="12" fill="{C["juice"]}" clip-path="url(#{uid}w)"/>',
+        f'<rect x="32" y="66" width="56" height="22" rx="11" fill="none" stroke="{C["ink"]}" stroke-width="{s * 0.7:g}"/>',
+        f'<rect x="24" y="40" width="72" height="16" rx="8" fill="{C["lilac"]}" {o}/>',
+        drop(11, 38, 1.0, 130, s * 0.7), drop(109, 38, 1.0, -130, s * 0.7), drop(104, 16, 0.72, -115, s * 0.7),
+    ])
+
+
+def wordmark(size, parts):
+    """Outlines of the wordmark in Nunito Black; parts = [(text, colour)]. Returns (svg, width, cap height)."""
+    font = instancer.instantiateVariableFont(TTFont(FONT), {"wght": 900})
+    upm = font["head"].unitsPerEm
+    path = os.path.join(tempfile.mkdtemp(), "nunito-black.ttf")
+    font.save(path)
+    hbfont = hb.Font(hb.Face(hb.Blob.from_file_path(path)))
+    text = "".join(t for t, _ in parts)
+    buf = hb.Buffer(); buf.add_str(text); buf.guess_segment_properties()
+    hb.shape(hbfont, buf, {"kern": True, "liga": True})
+    glyphs = font.getGlyphSet(); order = font.getGlyphOrder()
+    k = size / upm
+    x = 0.0
+    out = []
+    bounds = []
+    acc = 0
+    for t, colour in parts:
+        bounds.append((acc, acc + len(t), colour)); acc += len(t)
+    paths = {c: [] for _, c in parts}
+    for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+        colour = next(c for a, b, c in bounds if a <= info.cluster < b)
+        pen = SVGPathPen(glyphs)
+        glyphs[order[info.codepoint]].draw(TransformPen(pen, (k, 0, 0, -k, x + pos.x_offset * k, 0)))
+        paths[colour].append(pen.getCommands())
+        x += pos.x_advance * k
+    for colour, ds in paths.items():
+        out.append(f'<path fill="{colour}" d="{" ".join(ds)}"/>')
+    cap = font["OS/2"].sCapHeight * k
+    return "".join(out), x, cap
+
+
+os.makedirs(BRAND, exist_ok=True)
+os.makedirs(ICONS, exist_ok=True)
+
+
+def write(path, text):
+    with open(path, "w") as f:
+        f.write(text)
+
+
+write(os.path.join(BRAND, "squeezeworks-mark.svg"), svg(120, 116, mark(), "Squeezeworks"))
+words, width, cap = wordmark(64, [("Squeeze", C["ink"]), ("works", C["juice_deep"])])
+base = 58 + cap / 2 + 4
+lockup = mark(uid="l") + f'<g transform="translate(136,{base:.2f})">{words}</g>'
+write(os.path.join(BRAND, "squeezeworks-logo.svg"), svg(round(136 + width + 6), 116, lockup, "Squeezeworks"))
+
+S = 3
+o = f'stroke="{C["ink"]}" stroke-width="{S}" stroke-linejoin="round"'
+icons = {
+    "look": (f'<circle cx="20" cy="20" r="12.5" fill="{C["sky_light"]}" {o}/>'
+             f'<circle cx="15.5" cy="15.5" r="3" fill="{C["paper"]}"/>'
+             f'<line x1="30" y1="30" x2="41" y2="41" stroke="{C["ink"]}" stroke-width="10" stroke-linecap="round"/>'
+             f'<line x1="30" y1="30" x2="41" y2="41" stroke="{C["butter_deep"]}" stroke-width="4" stroke-linecap="round"/>'),
+    "juicer": f'<g transform="translate(0,1.5) scale(0.4)">{mark(S / 0.4, "j")}</g>',
+    "pipe": (f'<rect x="8" y="18" width="32" height="12" rx="3" fill="{C["lilac"]}" {o}/>'
+             f'<rect x="14" y="21" width="20" height="3" rx="1.5" fill="{C["paper"]}" opacity="0.8"/>'
+             f'<rect x="4" y="12.5" width="8" height="23" rx="3" fill="{C["lilac_deep"]}" {o}/>'
+             f'<rect x="36" y="12.5" width="8" height="23" rx="3" fill="{C["lilac_deep"]}" {o}/>'),
+    "tank": (f'<defs><clipPath id="tb"><rect x="10" y="11" width="28" height="30" rx="7"/></clipPath></defs>'
+             f'<rect x="10" y="11" width="28" height="30" rx="7" fill="{C["sky_light"]}"/>'
+             f'<rect x="10" y="25" width="28" height="16" fill="{C["juice"]}" clip-path="url(#tb)"/>'
+             f'<rect x="10" y="11" width="28" height="30" rx="7" fill="none" {o}/>'
+             f'<rect x="15" y="15" width="3" height="8" rx="1.5" fill="{C["paper"]}"/>'
+             f'<rect x="12" y="5.5" width="24" height="7" rx="3.5" fill="{C["butter_deep"]}" {o}/>'
+             f'<rect x="8.5" y="38" width="31" height="6.5" rx="3.25" fill="{C["butter_deep"]}" {o}/>'),
+    "remove": (f'<circle cx="24" cy="24" r="17" fill="{C["danger_soft"]}" {o}/>'
+               f'<path d="M17,17 L31,31 M31,17 L17,31" stroke="{C["ink"]}" stroke-width="4.5" stroke-linecap="round"/>'),
+}
+for name, body in icons.items():
+    write(os.path.join(ICONS, f"{name}.svg"), svg(48, 48, body, name.capitalize()))
+print("wrote", os.path.normpath(BRAND), "and", os.path.normpath(ICONS))

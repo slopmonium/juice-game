@@ -1,4 +1,4 @@
-# Builds Juice Game for the web.
+# Builds Squeezeworks for the web.
 #
 # 1. Runs the headless tests (tests/run_tests.gd) and checks
 #    build/juice_game.gdbuild (the list of engine classes left out of the
@@ -313,7 +313,7 @@ jobs:
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" "${files[@]}"
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Juice Game $TAG" --generate-notes "${files[@]}"
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "Squeezeworks $TAG" --generate-notes "${files[@]}"
           fi
 
   pages:

@@ -9,7 +9,7 @@
 
 [sub_resource type="Resource" id="model"]
 script = ExtResource("3")
-metal_material = ExtResource("5")
+body_material = ExtResource("5")
 glass_material = ExtResource("6")
 
 [sub_resource type="Resource" id="appearance"]
@@ -19,9 +19,9 @@ model = SubResource("model")
 [sub_resource type="Resource" id="fluid"]
 script = ExtResource("4")
 capacity_ml = 100000
-level_radius = 0.355
-level_bottom = 0.1
-level_top = 0.88
+level_radius = 0.345
+level_bottom = 0.12
+level_top = 0.86
 
 [resource]
 script = ExtResource("1")

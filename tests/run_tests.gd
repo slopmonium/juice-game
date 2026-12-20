@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_raycast()
 	await _test_drag_on_empty_space_orbits()
 	await preload("res://tests/test_factory.gd").new().run(_check, self)
+	await preload("res://tests/test_presentation.gd").new().run(_check, self)
 	print("%d checks, %d failed" % [_checks, _failures])
 	if _failures == 0:
 		print("ALL TESTS PASSED")

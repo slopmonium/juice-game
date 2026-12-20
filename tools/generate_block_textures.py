@@ -15,9 +15,10 @@ SIZE = 64
 SS = 4  # supersampling factor
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "content", "textures")
 
-GRASS = (118, 196, 78)
-GRASS_EDGE = (92, 168, 62)   # slightly darker rim along the scalloped border
-DIRT = (212, 168, 118)       # light brown
+# Colours from the style guide (src/style/palette.gd).
+GRASS = (0xA8, 0xE6, 0xA1)       # mint
+GRASS_EDGE = (0xE3, 0xB0, 0x7F)  # peach-deep rim under the scalloped border
+DIRT = (0xF6, 0xD2, 0xAB)        # peach
 
 SCALLOPS = 4                  # lobes per block side; integer so sides tile
 BORDER_BASE = 0.26            # depth of the green band between lobes (fraction of height)

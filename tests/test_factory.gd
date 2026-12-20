@@ -69,8 +69,9 @@ func _test_juicer_alone_fills_its_buffer() -> void:
 		fluids.tick()
 	var network := fluids.get_network(Vector3i(0, 1, 0))
 	_check.call(network.amount_ml == 100 and network.capacity_ml == 100, "a lone juicer stops when its 100 ml buffer is full")
-	var text := "\n".join(BlockDescriber.new(world, fluids).describe(Vector3i(0, 1, 0)))
-	_check.call(text.contains("Makes 40 ml/s of Berry Juice") and text.contains("full"), "the juicer says it is full: " + text)
+	var text := "\n".join(BlockDescriber.new(world, fluids).describe(Vector3i(0, 1, 0)).plain_lines())
+	_check.call(text.contains("Makes 40 ml/s of Berry Juice") and text.contains("Waiting: the network is full"),
+			"the juicer says it is full: " + text)
 
 
 func _test_juicer_fills_tank_through_pipes() -> void:
@@ -90,8 +91,12 @@ func _test_juicer_fills_tank_through_pipes() -> void:
 	_check.call(network.fluid.id == &"berry_juice", "the network holds berry juice")
 	var expected := 2000.0 * 100000.0 / (100000 + 300 + 100)
 	_check.call(absf(fluids.get_block_amount_ml(Vector3i(4, 1, 0)) - expected) < 0.01, "the tank holds its share by capacity")
-	var text := "\n".join(BlockDescriber.new(world, fluids).describe(Vector3i(4, 1, 0)))
-	_check.call(text.contains("Berry Juice: 1.99 L / 100.00 L"), "the tank shows its contents: " + text)
+	var description := BlockDescriber.new(world, fluids).describe(Vector3i(4, 1, 0))
+	var text := "\n".join(description.plain_lines())
+	_check.call(text.contains("Berry Juice 1.99 L of 100 L"), "the tank shows its contents: " + text)
+	_check.call(absf(description.gauge - 0.0199) < 0.0001 and description.gauge_color.is_equal_approx(Palette.JUICE),
+			"the tank's gauge shows how full it is in the juice's colour")
+	_check.call(text.contains("Network 2 L of 100.4 L in 5 blocks"), "the tank shows its network: " + text)
 
 
 func _test_two_juicers_add_up() -> void:
@@ -222,7 +227,7 @@ func _test_tools_end_to_end() -> void:
 	var clock: SimulationClock = main.get_node("SimulationClock")
 	clock.paused = true
 	var pointer: WorldPointerController = main.get_node("PointerController")
-	var toolbar: BuildToolbar = main.get_node("UI/Toolbar")
+	var toolbar: ToolTray = main.get_node("UI/Toolbar")
 	var panel: BlockInfoPanel = main.get_node("UI/InfoPanel")
 	var camera: Camera3D = main.get_node("CameraRig").camera
 	var top := func(x: int, z: int) -> Vector2: return camera.unproject_position(Vector3(x + 0.5, 1.0, z + 0.5))
@@ -230,8 +235,9 @@ func _test_tools_end_to_end() -> void:
 		pointer._on_pressed(at)
 		pointer._on_released(at)
 
-	_check.call(toolbar.get_child_count() == 5, "the toolbar has Look, Juicer, Pipe, Tank and Remove")
-	(toolbar.get_node("Pipe") as Button).button_pressed = true
+	for label in ["Look", "Juicer", "Pipe", "Tank", "Remove"]:
+		_check.call(toolbar.get_key(label) != null, "the tool tray has a %s key" % label)
+	(toolbar.get_key("Pipe")).button_pressed = true
 	pointer._on_pressed(top.call(2, 8))
 	for x in range(3, 7):
 		pointer._on_dragged(top.call(x, 8), Vector2(20, 0))
@@ -241,19 +247,19 @@ func _test_tools_end_to_end() -> void:
 		pipes += int(world.get_block_type(Vector3i(x, 1, 8)).id == &"pipe")
 	_check.call(pipes == 5, "dragging with the pipe tool lays a line of pipes (%d of 5)" % pipes)
 
-	(toolbar.get_node("Tank") as Button).button_pressed = true
+	(toolbar.get_key("Tank")).button_pressed = true
 	tap.call(top.call(7, 8))
 	_check.call(world.get_block_type(Vector3i(7, 1, 8)).id == &"tank", "tapping with the tank tool builds a tank")
 
-	(toolbar.get_node("Juicer") as Button).button_pressed = true
+	(toolbar.get_key("Juicer")).button_pressed = true
 	tap.call(camera.unproject_position(Vector3(11.5, 1.4, 3.5)))
 	_check.call(world.get_block_type(Vector3i(11, 1, 3)).id == &"juicer", "tapping a bush with the juicer tool builds a juicer")
 
-	(toolbar.get_node("Remove") as Button).button_pressed = true
+	(toolbar.get_key("Remove")).button_pressed = true
 	tap.call(camera.unproject_position(Vector3(11.5, 0.6, 3.5)))
 	_check.call(world.get_block_type(Vector3i(11, 1, 3)).id == &"berry_bush", "tapping a juicer with the remove tool gives the bush back")
 
-	(toolbar.get_node("Look") as Button).button_pressed = true
+	(toolbar.get_key("Look")).button_pressed = true
 	tap.call(camera.unproject_position(Vector3(7.5, 1.5, 8.5)))
 	await _tree.process_frame
 	_check.call(panel.visible and panel.title.text == "Tank", "tapping a tank with the look tool shows its info")

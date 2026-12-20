@@ -17,6 +17,16 @@ extends Resource
 @export var level_bottom := 0.0
 @export var level_top := 0.0
 
+@export_group("Flow display")
+## Distance from the block's centre to a window strip along each pipe arm
+## that shows the fluid flowing; 0 for blocks without one.
+@export var flow_window_offset := 0.0
+@export var flow_window_width := 0.09
+
+
+func shows_flow() -> bool:
+	return flow_window_offset > 0.0
+
 
 func shows_level() -> bool:
 	return level_top > level_bottom and level_radius > 0.0

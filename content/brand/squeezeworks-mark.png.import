@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://t7na8b3nqfc"
-path="res://.godot/imported/juicer.png-42649ec2c49039fa5021968b6a05a1a0.ctex"
+uid="uid://c15nururhvflt"
+path="res://.godot/imported/squeezeworks-mark.png-43f4250fbb91fe82414cfbad463f7c99.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://content/icons/juicer.png"
-dest_files=["res://.godot/imported/juicer.png-42649ec2c49039fa5021968b6a05a1a0.ctex"]
+source_file="res://content/brand/squeezeworks-mark.png"
+dest_files=["res://.godot/imported/squeezeworks-mark.png-43f4250fbb91fe82414cfbad463f7c99.ctex"]
 
 [params]
 

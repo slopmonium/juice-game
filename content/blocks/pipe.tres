@@ -17,6 +17,7 @@ model = SubResource("model")
 [sub_resource type="Resource" id="fluid"]
 script = ExtResource("4")
 capacity_ml = 100
+flow_window_offset = 0.146
 
 [resource]
 script = ExtResource("1")

@@ -18,12 +18,12 @@ extends BlockModel
 @export var default_berry_count := 7
 
 @export_group("Colours")
-@export var clump_top_color := Color("58a84a")
-@export var clump_bottom_color := Color("2a6a3a")
-@export var leaf_color := Color("6ab854")
-@export var berry_color := Color("e0344f")
-@export var berry_shade_color := Color("a81f3e")
-@export var calyx_color := Color("3f8a3a")
+@export var clump_top_color := Palette.MINT_DEEP
+@export var clump_bottom_color := Palette.MINT_DEEP.darkened(0.3)
+@export var leaf_color := Palette.MINT_DEEP.lerp(Palette.MINT, 0.35)
+@export var berry_color := Palette.JUICE
+@export var berry_shade_color := Palette.JUICE_DEEP
+@export var calyx_color := Palette.MINT_DEEP.darkened(0.2)
 
 const _UP := Vector3.UP
 

@@ -26,3 +26,9 @@ func produce() -> void:
 	elif fluid != produced_fluid:
 		return  # Never mix fluids.
 	amount_ml = mini(capacity_ml, amount_ml + production_ml_per_tick)
+
+
+## Whether the network is making fluid right now: it has producers and room.
+func is_producing() -> bool:
+	return production_ml_per_tick > 0 and amount_ml < capacity_ml \
+			and (fluid == null or fluid == produced_fluid)

@@ -26,6 +26,8 @@ extends Resource
 ## empty for blocks that have nothing to do with fluids.
 @export var fluid: FluidBlockSpec
 
+## A part that slides along a track while the block works (a juicer's press).
+@export var moving_part: MovingPart
 @export_group("Building")
 ## Whether the player can remove this block with the Remove tool.
 @export var removable := false

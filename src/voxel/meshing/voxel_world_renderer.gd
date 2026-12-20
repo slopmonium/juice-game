@@ -13,17 +13,25 @@ extends Node3D
 
 var _world: VoxelWorld
 var _mesher: ChunkMesher
+## Builds block meshes the way the world is drawn; other views use it too.
+var mesher: ChunkMesher:
+	get:
+		return _mesher
 var _chunk_nodes: Dictionary[Vector3i, MeshInstance3D] = {}
 var _dirty: Dictionary[Vector3i, bool] = {}
 
 
-## Starts showing [param world], building every chunk now.
-func show_world(world: VoxelWorld) -> void:
+## Starts showing [param world], building every chunk now. Cells hidden in
+## [param visibility] are left out until revealed.
+func show_world(world: VoxelWorld, visibility: CellVisibility = null) -> void:
 	_world = world
 	var textures := BlockTextureArray.new(world.registry)
 	terrain_material.set_shader_parameter(&"block_textures", textures.texture_array)
 	_mesher = ChunkMesher.new(world, textures, RoundedCubeBuilder.new(edge_radius, edge_segments),
 			terrain_material)
+	_mesher.visibility = visibility
+	if visibility:
+		visibility.changed.connect(func(cell: Vector3i) -> void: _dirty[VoxelWorld.chunk_coord_of(cell)] = true)
 	world.block_changed.connect(_on_block_changed)
 	for coord in world.get_chunk_coords():
 		_rebuild(coord)

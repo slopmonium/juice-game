@@ -1,6 +1,7 @@
 class_name BlockDescriber
 extends RefCounted
-## Turns a block and what it is doing into text for the info panel.
+## Turns a block and what it is doing into the words on the info card, in
+## the style guide's voice: the thing, then the amount, then the limit.
 
 var _world: VoxelWorld
 var _fluids: FluidSystem
@@ -11,33 +12,43 @@ func _init(world: VoxelWorld, fluids: FluidSystem) -> void:
 	_fluids = fluids
 
 
-## A title line and detail lines for the block at [param cell].
-func describe(cell: Vector3i) -> PackedStringArray:
+## What to say about the block at [param cell], or null for air.
+func describe(cell: Vector3i) -> BlockDescription:
 	var type := _world.get_block_type(cell)
 	if type == null:
-		return PackedStringArray()
-	var lines := PackedStringArray([type.display_name])
+		return null
+	var description := BlockDescription.new()
+	description.title = type.display_name
 	if type.fluid == null:
-		return lines
+		return description
 	var spec := type.fluid
 	var network := _fluids.get_network(cell)
 	if spec.production_ml_per_tick > 0:
 		var per_second := spec.production_ml_per_tick * SimulationClock.TICKS_PER_SECOND
-		var producing := network != null and network.amount_ml < network.capacity_ml
-		lines.append("Makes %s/s of %s%s" % [format_volume(per_second), spec.produced_fluid.display_name,
-				"" if producing else " (full: nowhere to put it)"])
-	var fluid_name := network.fluid.display_name if network and network.fluid else "Empty"
+		description.add_line(["Makes ", format_volume(per_second) + "/s", " of " + spec.produced_fluid.display_name])
+		if network and not network.is_producing():
+			description.add_line(["Waiting: the network is ", "full", ""])
 	if spec.shows_level():
-		lines.append("%s: %s / %s" % [fluid_name, format_volume(_fluids.get_block_amount_ml(cell)),
-				format_volume(spec.capacity_ml)])
+		var amount := _fluids.get_block_amount_ml(cell)
+		if network and network.fluid and amount > 0.0:
+			description.add_line([network.fluid.display_name + " ", format_volume(amount),
+					" of " + format_volume(spec.capacity_ml)])
+			description.gauge_color = network.fluid.color
+		else:
+			description.add_line(["Empty, holds ", format_volume(spec.capacity_ml), ""])
+		description.gauge = amount / spec.capacity_ml
 	if network:
-		lines.append("Network: %s / %s in %d blocks" % [format_volume(network.amount_ml),
-				format_volume(network.capacity_ml), network.positions.size()])
-	return lines
+		var blocks := network.positions.size()
+		description.add_line(["Network ", format_volume(network.amount_ml), " of %s in %d %s" % [
+				format_volume(network.capacity_ml), blocks, "block" if blocks == 1 else "blocks"]])
+	return description
 
 
-## "750 ml" or "12.40 L".
+## "750 ml" under a litre; litres with at most two decimals above:
+## "47.78 L", "200.9 L", "100 L".
 static func format_volume(ml: float) -> String:
 	if absf(ml) < 1000.0:
 		return "%d ml" % roundi(ml)
-	return "%.2f L" % (ml / 1000.0)
+	var litres := "%.2f" % (ml / 1000.0)
+	litres = litres.rstrip("0").rstrip(".")
+	return litres + " L"

@@ -54,6 +54,12 @@ func get_network(position: Vector3i) -> FluidNetwork:
 	return _network_at.get(position)
 
 
+## Whether the network of the block at [param position] is making fluid.
+func is_producing(position: Vector3i) -> bool:
+	var network := get_network(position)
+	return network != null and network.is_producing()
+
+
 ## The fluid held by one block: its share of its network's pool.
 func get_block_amount_ml(position: Vector3i) -> float:
 	var network := get_network(position)

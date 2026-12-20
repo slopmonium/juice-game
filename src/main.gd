@@ -7,31 +7,48 @@ extends Node3D
 @onready var _clock: SimulationClock = $SimulationClock
 @onready var _renderer: VoxelWorldRenderer = $World
 @onready var _fluid_levels: FluidLevelRenderer = $FluidLevels
+@onready var _fluid_flow: FluidFlowRenderer = $FluidFlow
+@onready var _machines: MachineAnimator = $Machines
+@onready var _transitions: BlockTransitions = $Transitions
+@onready var _backdrop: StripeBackdrop = $Backdrop/Stripes
 @onready var _highlighter: CellHighlighter = $Highlighter
 @onready var _camera_rig: OrbitCameraRig = $CameraRig
 @onready var _pointer: WorldPointerController = $PointerController
 @onready var _tools: ToolController = $ToolController
-@onready var _toolbar: BuildToolbar = $UI/Toolbar
+@onready var _toolbar: ToolTray = $UI/Toolbar
 @onready var _info_panel: BlockInfoPanel = $UI/InfoPanel
 
 var world: VoxelWorld
 var fluids: FluidSystem
+var motion := MotionSettings.from_system()
 
 
 func _ready() -> void:
+	var theme := GameTheme.build()
+	for control in $UI.get_children():
+		(control as Control).theme = theme
 	world = VoxelWorld.new(BlockRegistry.new(catalog))
 	island.generate(world)
 	fluids = FluidSystem.new(world)
 	_clock.ticked.connect(func(_tick: int) -> void: fluids.tick())
 
-	_renderer.show_world(world)
-	_fluid_levels.show_fluids(world, fluids)
+	var builder := BlockBuilder.new(world)
+	var visibility := CellVisibility.new()
+	_renderer.show_world(world, visibility)
+	_fluid_levels.show_fluids(world, fluids, visibility, motion)
+	_fluid_flow.setup(world, fluids, visibility, motion)
+	_machines.setup(world, _renderer.mesher, visibility, motion, fluids.is_producing)
+	_transitions.setup(world, _renderer.mesher, visibility, motion, builder)
+	_highlighter.motion = motion
+	_toolbar.motion = motion
+	_backdrop.set_moving(not motion.reduced)
+	motion.changed.connect(func() -> void: _backdrop.set_moving(not motion.reduced))
 	_camera_rig.position = island.get_center()
 	_pointer.picker = VoxelPicker.new(world, _camera_rig.camera)
 
 	var context := ToolContext.new()
 	context.world = world
-	context.builder = BlockBuilder.new(world)
+	context.builder = builder
 	context.camera = _camera_rig.camera
 	context.highlighter = _highlighter
 	context.selection = BlockSelection.new()

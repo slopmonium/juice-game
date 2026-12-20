@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://src/main.gd" id="1_main"]
 [ext_resource type="Resource" path="res://content/block_catalog.tres" id="2_catalog"]
@@ -12,11 +12,17 @@
 [ext_resource type="Script" path="res://src/fluids/fluid_level_renderer.gd" id="10_levels"]
 [ext_resource type="Script" path="res://src/view/cell_highlighter.gd" id="11_highlighter"]
 [ext_resource type="Script" path="res://src/tools/tool_controller.gd" id="12_tools"]
-[ext_resource type="Script" path="res://src/ui/build_toolbar.gd" id="13_toolbar"]
+[ext_resource type="Script" path="res://src/ui/tool_tray.gd" id="13_toolbar"]
+[ext_resource type="Script" path="res://src/ui/fill_gauge.gd" id="22_gauge"]
 [ext_resource type="Script" path="res://src/ui/block_info_panel.gd" id="14_info"]
 [ext_resource type="Resource" path="res://content/build_menu.tres" id="15_menu"]
-[ext_resource type="Texture2D" path="res://content/icons/look.png" id="16_look"]
-[ext_resource type="Texture2D" path="res://content/icons/remove.png" id="17_remove"]
+[ext_resource type="Texture2D" path="res://content/icons/look.svg" id="16_look"]
+[ext_resource type="Texture2D" path="res://content/icons/remove.svg" id="17_remove"]
+
+[ext_resource type="Script" path="res://src/fluids/fluid_flow_renderer.gd" id="18_flow"]
+[ext_resource type="Script" path="res://src/view/machine_animator.gd" id="19_machines"]
+[ext_resource type="Script" path="res://src/view/block_transitions.gd" id="20_transitions"]
+[ext_resource type="Script" path="res://src/view/stripe_backdrop.gd" id="21_backdrop"]
 
 [sub_resource type="Resource" id="island"]
 script = ExtResource("3_island")
@@ -25,26 +31,13 @@ ground_block = &"grass"
 decoration_block = &"berry_bush"
 decoration_cells = Array[Vector2i]([Vector2i(3, 4), Vector2i(4, 5), Vector2i(11, 3), Vector2i(7, 10), Vector2i(12, 12), Vector2i(2, 12)])
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
-sky_top_color = Color(0.32, 0.56, 0.9, 1)
-sky_horizon_color = Color(0.72, 0.84, 0.96, 1)
-sky_curve = 0.12
-ground_bottom_color = Color(0.5, 0.68, 0.92, 1)
-ground_horizon_color = Color(0.72, 0.84, 0.96, 1)
-ground_curve = 0.1
-sun_angle_max = 20.0
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_material")
-
 [sub_resource type="Environment" id="environment"]
-background_mode = 2
-sky = SubResource("sky")
-ambient_light_source = 3
-ambient_light_color = Color(0.9, 0.9, 0.92, 1)
-ambient_light_sky_contribution = 0.45
-ambient_light_energy = 0.3
-reflected_light_source = 2
+background_mode = 3
+background_canvas_max_layer = -1
+ambient_light_source = 2
+ambient_light_color = Color(0.86, 0.82, 0.98, 1)
+ambient_light_energy = 0.32
+reflected_light_source = 1
 tonemap_mode = 0
 
 [node name="Main" type="Node3D"]
@@ -95,6 +88,27 @@ script = ExtResource("9_clock")
 [node name="FluidLevels" type="Node3D" parent="."]
 script = ExtResource("10_levels")
 
+[node name="FluidFlow" type="Node3D" parent="."]
+script = ExtResource("18_flow")
+
+[node name="Machines" type="Node3D" parent="."]
+script = ExtResource("19_machines")
+
+[node name="Transitions" type="Node3D" parent="."]
+script = ExtResource("20_transitions")
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Stripes" type="ColorRect" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("21_backdrop")
+
 [node name="Highlighter" type="Node3D" parent="."]
 script = ExtResource("11_highlighter")
 
@@ -104,40 +118,51 @@ pointer = NodePath("../PointerController")
 
 [node name="UI" type="CanvasLayer" parent="."]
 
-[node name="Toolbar" type="HBoxContainer" parent="UI"]
+[node name="Toolbar" type="PanelContainer" parent="UI"]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -112.0
+offset_top = -136.0
 offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
-alignment = 1
 script = ExtResource("13_toolbar")
 menu = ExtResource("15_menu")
 inspect_icon = ExtResource("16_look")
 remove_icon = ExtResource("17_remove")
 
-[node name="InfoPanel" type="PanelContainer" parent="UI" node_paths=PackedStringArray("title", "details")]
+[node name="InfoPanel" type="PanelContainer" parent="UI" node_paths=PackedStringArray("title", "details", "gauge")]
 visible = false
+custom_minimum_size = Vector2(320, 0)
 offset_left = 16.0
 offset_top = 16.0
-offset_right = 316.0
+offset_right = 296.0
 offset_bottom = 96.0
 mouse_filter = 2
 script = ExtResource("14_info")
 title = NodePath("Lines/Title")
 details = NodePath("Lines/Details")
+gauge = NodePath("Lines/Gauge")
 
 [node name="Lines" type="VBoxContainer" parent="UI/InfoPanel"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="UI/InfoPanel/Lines"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
 
-[node name="Details" type="Label" parent="UI/InfoPanel/Lines"]
+[node name="Details" type="RichTextLabel" parent="UI/InfoPanel/Lines"]
 layout_mode = 2
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="Gauge" type="Control" parent="UI/InfoPanel/Lines"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("22_gauge")

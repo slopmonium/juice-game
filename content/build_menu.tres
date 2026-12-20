@@ -4,9 +4,9 @@
 [ext_resource type="Script" path="res://src/building/build_item.gd" id="2"]
 [ext_resource type="Script" path="res://src/building/adjacent_placement.gd" id="3"]
 [ext_resource type="Script" path="res://src/building/replace_placement.gd" id="4"]
-[ext_resource type="Texture2D" path="res://content/icons/juicer.png" id="5"]
-[ext_resource type="Texture2D" path="res://content/icons/pipe.png" id="6"]
-[ext_resource type="Texture2D" path="res://content/icons/tank.png" id="7"]
+[ext_resource type="Texture2D" path="res://content/icons/juicer.svg" id="5"]
+[ext_resource type="Texture2D" path="res://content/icons/pipe.svg" id="6"]
+[ext_resource type="Texture2D" path="res://content/icons/tank.svg" id="7"]
 
 [sub_resource type="Resource" id="on_bush"]
 script = ExtResource("4")
