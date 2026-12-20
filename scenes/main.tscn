@@ -22,7 +22,7 @@
 [ext_resource type="Script" path="res://src/fluids/fluid_flow_renderer.gd" id="18_flow"]
 [ext_resource type="Script" path="res://src/view/machine_animator.gd" id="19_machines"]
 [ext_resource type="Script" path="res://src/view/block_transitions.gd" id="20_transitions"]
-[ext_resource type="Script" path="res://src/view/stripe_backdrop.gd" id="21_backdrop"]
+[ext_resource type="Script" path="res://src/view/sky_backdrop.gd" id="21_backdrop"]
 
 [sub_resource type="Resource" id="island"]
 script = ExtResource("3_island")
@@ -100,7 +100,7 @@ script = ExtResource("20_transitions")
 [node name="Backdrop" type="CanvasLayer" parent="."]
 layer = -1
 
-[node name="Stripes" type="ColorRect" parent="Backdrop"]
+[node name="Sky" type="ColorRect" parent="Backdrop"]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

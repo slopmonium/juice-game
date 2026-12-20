@@ -10,7 +10,6 @@ extends Node3D
 @onready var _fluid_flow: FluidFlowRenderer = $FluidFlow
 @onready var _machines: MachineAnimator = $Machines
 @onready var _transitions: BlockTransitions = $Transitions
-@onready var _backdrop: StripeBackdrop = $Backdrop/Stripes
 @onready var _highlighter: CellHighlighter = $Highlighter
 @onready var _camera_rig: OrbitCameraRig = $CameraRig
 @onready var _pointer: WorldPointerController = $PointerController
@@ -41,8 +40,6 @@ func _ready() -> void:
 	_transitions.setup(world, _renderer.mesher, visibility, motion, builder)
 	_highlighter.motion = motion
 	_toolbar.motion = motion
-	_backdrop.set_moving(not motion.reduced)
-	motion.changed.connect(func() -> void: _backdrop.set_moving(not motion.reduced))
 	_camera_rig.position = island.get_center()
 	_pointer.picker = VoxelPicker.new(world, _camera_rig.camera)
 

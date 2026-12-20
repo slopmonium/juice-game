@@ -1,13 +1,13 @@
 class_name TankModel
 extends BlockModel
-## A glass tank, as on the Tank icon: a butter-yellow base and lid with a
+## A glass tank, as on the Tank icon: a yellow base and lid with a
 ## knob, around a clear glass cylinder. The fluid inside is drawn separately
 ## ([FluidLevelRenderer]), so filling the tank doesn't rebuild the terrain.
 
 @export var body_material: Material
 @export var glass_material: Material
-@export var cap_color := Palette.BUTTER_DEEP
-@export var band_color := Palette.BUTTER
+@export var cap_color := Palette.YELLOW_DEEP
+@export var band_color := Palette.YELLOW
 @export var glass_color := Color(Palette.SKY_LIGHT, 0.45)
 @export var glass_radius := 0.36
 @export var cap_radius := 0.42
@@ -19,7 +19,7 @@ func build(context: BlockMeshContext) -> void:
 	var body := context.batch.surface(body_material)
 	var c := context.origin + Vector3(0.5, 0.0, 0.5)
 	var up := Vector3.UP
-	# Base and lid: a deep-butter disc with a lighter band where it holds the glass.
+	# Base and lid: a deep-yellow disc with a lighter band where it holds the glass.
 	MeshShapes.add_cylinder(body, c, c + up * (bottom - 0.03), cap_radius, cap_color, 32)
 	MeshShapes.add_cylinder(body, c + up * (bottom - 0.035), c + up * bottom, glass_radius + 0.03, band_color, 32)
 	MeshShapes.add_cylinder(body, c + up * top, c + up * (top + 0.035), glass_radius + 0.03, band_color, 32)

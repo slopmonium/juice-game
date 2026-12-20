@@ -1,12 +1,12 @@
 class_name JuicerPressModel
 extends BlockModel
-## The moving part of a juicer: a lilac press plate on a deep-lilac screw,
-## with a lilac handle on top, drawn at its highest (resting) position.
+## The moving part of a juicer: a blue press plate on a deep-blue screw,
+## with a blue handle on top, drawn at its highest (resting) position.
 
 @export var material: Material
-@export var plate_color := Palette.LILAC
-@export var screw_color := Palette.LILAC_DEEP
-@export var handle_color := Palette.LILAC
+@export var plate_color := Palette.BLUE
+@export var screw_color := Palette.BLUE_DEEP
+@export var handle_color := Palette.BLUE
 ## Height of the bottom of the plate at rest.
 @export var plate_bottom := 0.84
 

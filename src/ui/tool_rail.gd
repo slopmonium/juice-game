@@ -1,6 +1,6 @@
 class_name ToolRail
 extends Control
-## The track along the bottom of the tool tray, with a butter-yellow carriage
+## The track along the bottom of the tool tray, with a yellow carriage
 ## that glides along it to sit under the selected tool.
 
 const CARRIAGE_SIZE := Vector2(34, 8)
@@ -20,7 +20,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_groove.bg_color = Palette.TRAY_LIP
 	_groove.set_corner_radius_all(3)
-	_carriage.bg_color = Palette.BUTTER_DEEP
+	_carriage.bg_color = Palette.YELLOW_DEEP
 	_carriage.set_corner_radius_all(4)
 	for box in [_groove, _carriage]:
 		box.anti_aliasing_size = 1.0

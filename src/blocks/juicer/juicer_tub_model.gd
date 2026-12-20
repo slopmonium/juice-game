@@ -1,14 +1,14 @@
 class_name JuicerTubModel
 extends BlockModel
-## The still part of a juicer, as on the Juicer icon: a butter-yellow tub with
+## The still part of a juicer, as on the Juicer icon: a yellow tub with
 ## a deeper band round its foot and a juice window on every side, a pool of
 ## juice in the top where the bush sits, and two posts holding a crossbar
 ## that the press screw runs through. The press itself moves, so it is a
 ## separate model ([JuicerPressModel]).
 
 @export var material: Material
-@export var body_color := Palette.BUTTER
-@export var shade_color := Palette.BUTTER_DEEP
+@export var body_color := Palette.YELLOW
+@export var shade_color := Palette.YELLOW_DEEP
 @export var window_color := Palette.CREAM
 @export var juice_color := Palette.JUICE
 @export var tub_height := 0.38

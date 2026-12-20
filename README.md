@@ -2,7 +2,7 @@
 
 A 3D RTS / factory hybrid on floating voxel islands, made with Godot 4.8
 (GDScript, Compatibility renderer so it runs in the browser). Clean, toy-like
-and pastel: berries go in, juice comes out.
+and bright like a box of plastic toys: berries go in, juice comes out.
 
 Right now: a 16x16 floating grass island with berry bushes, and a build menu
 for the first factory parts: juicers, pipes and tanks. Drag empty space to
@@ -11,7 +11,7 @@ orbit the camera (horizontal drag spins, vertical drag tilts between 20° and
 
 ## Playing
 
-The tray of keys at the bottom picks what a tap does (a butter carriage
+The tray of keys at the bottom picks what a tap does (a yellow carriage
 slides along the rail under the chosen key):
 
 | Tool | Tap | Drag from a block |
@@ -26,7 +26,7 @@ A white box shows where the block will go; a red dashed one means it can't go
 there. Dragging empty space always orbits, whatever the tool. Building is
 free.
 
-A juicer is a berry bush in a butter tub with a lilac press above it. It makes
+A juicer is a berry bush in a yellow tub with a blue press above it. It makes
 2 ml of berry juice per tick (20 ticks a second, so 40 ml/s) forever, and
 holds 100 ml itself; its press works up and down while it can. A tank holds
 100 L and shows how full it is; a pipe holds 100 ml, and bands of juice flow
@@ -59,19 +59,19 @@ Every file does one job, and the pieces only meet in `src/main.gd`.
 | `src/fluids/` | `FluidType` (a liquid), `FluidBlockSpec` (what a block holds or makes), `FluidSystem` (groups connected blocks into `FluidNetwork`s and runs production each tick), `FluidLevelRenderer` (the fill level inside tanks), `FluidFlow` (how far each block is from a working producer) and `FluidFlowRenderer` (the moving bands in pipe windows) |
 | `src/building/` | `BuildMenu` / `BuildItem` (what the toolbar offers), `PlacementRule` (`AdjacentPlacement`: in front of a face; `ReplacePlacement`: swaps one block for another), `BlockBuilder` (checks and applies building and removing), `BuildLine` (cells of a dragged line) |
 | `src/tools/` | One class per tool (`InspectTool`, `BuildTool`, `RemoveTool`, all `WorldTool`s); `ToolController` forwards pointer events to the active one |
-| `src/view/` | `CellHighlighter` (preview boxes), `BlockSelection`, `BlockDescriber` (a `BlockDescription` of a block), the motion pieces (below) and `StripeBackdrop` |
+| `src/view/` | `CellHighlighter` (preview boxes), `BlockSelection`, `BlockDescriber` (a `BlockDescription` of a block), the motion pieces (below) and `SkyBackdrop` |
 | `src/ui/` | `GameTheme` (fonts and panel styles), `ToolTray` (`ToolKey`s and a `ToolRail`), `BlockInfoPanel` with a `FillGauge` |
 | `src/style/` | `Palette`: the Squeezeworks colours, the only place colours are defined |
 | `src/camera/`, `src/input/` | `OrbitCameraRig`; `PointerGestures` (mouse and touch become press, drag, pinch and wheel); `WorldPointerController` (dragging empty space orbits, pressing, dragging and releasing on a block go to the active tool) |
 | `src/world_gen/` | `FloatingIslandGenerator` |
 | `content/` | Block resources, the catalog, textures, materials, icons, the brand mark and the Nunito font |
-| `shaders/` | Terrain (texture array, occlusion, soft light), vertex-coloured models, flowing juice bands and the striped sky |
+| `shaders/` | Terrain (texture array, occlusion, soft light), vertex-coloured models, flowing juice bands and the sky gradient |
 
 ### Look
 
-The game follows the Squeezeworks style guide: soft pastels from `Palette`,
-flat colour with a soft shadow, no outlines in 3D, and a sky of slowly
-drifting diagonal stripes. Text is Nunito (`content/fonts/`, SIL Open Font
+The game follows the Squeezeworks style guide: bright toy colours from `Palette`,
+flat colour with a soft shadow, no outlines in 3D, and a sky that fades
+from deeper at the top to lighter at the bottom. Text is Nunito (`content/fonts/`, SIL Open Font
 License), set up by `GameTheme`: the theme is given to each top-level control
 under the `UI` layer, because a window's theme doesn't reach a `CanvasLayer`.
 
@@ -97,8 +97,7 @@ ease-in-out, never a bounce or a squash.
   tray's rail and the preview box glides from cell to cell.
 
 `MotionSettings` reads the browser's *reduce motion* setting; when it is on,
-blocks appear in place, parts rest, levels and boxes snap, and the stripes
-stand still.
+blocks appear in place, parts rest, and levels and boxes snap.
 
 ### Rounded cubes
 

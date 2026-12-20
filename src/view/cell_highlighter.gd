@@ -11,13 +11,13 @@ const _FILLS := {
 	Style.VALID: Color(Palette.PAPER, 0.3),
 	Style.INVALID: Color(Palette.DANGER, 0.3),
 	Style.REMOVE: Color(Palette.DANGER_SOFT, 0.6),
-	Style.SELECTED: Color(Palette.BUTTER, 0.25),
+	Style.SELECTED: Color(Palette.YELLOW, 0.25),
 }
 const _EDGES := {
 	Style.VALID: Palette.PAPER,
 	Style.INVALID: Palette.DANGER,
 	Style.REMOVE: Palette.DANGER,
-	Style.SELECTED: Palette.BUTTER_DEEP,
+	Style.SELECTED: Palette.YELLOW_DEEP,
 }
 ## Styles whose edges are dashed, so they differ by more than colour.
 const _DASHED := [Style.INVALID]

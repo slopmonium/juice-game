@@ -21,9 +21,9 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FONT = os.path.join(ROOT, "content", "fonts", "Nunito-Latin.ttf")
 BRAND = os.path.join(ROOT, "content", "brand")
 ICONS = os.path.join(ROOT, "content", "icons")
-C = dict(ink="#3A3045", paper="#FFFFFF", cream="#FFF8EE", sky_light="#DCF1FF", juice="#FF7A93",
-         juice_deep="#D63E62", butter="#FFE38A", butter_deep="#F2C14E", lilac="#BCA9F5",
-         lilac_deep="#7B62D3", danger_soft="#FFB4A8")
+C = dict(ink="#2B2D42", paper="#FFFFFF", cream="#FFFAF0", sky_light="#BFE4FF", juice="#EE3350",
+         juice_deep="#A81D36", yellow="#FFC928", yellow_deep="#E39A0C", blue="#3D8BE8",
+         blue_deep="#1F5CB5", danger_soft="#FFB4A8")
 
 
 def svg(w, h, body, title):
@@ -38,20 +38,20 @@ def drop(x, y, scale, angle, s):
 
 
 def mark(s=6, uid="m"):
-    """A squashed toy juicer: butter body with a juice window, lilac press, two flying drops (120 x 116)."""
+    """A squashed toy juicer: yellow body with a juice window, blue press, two flying drops (120 x 116)."""
     o = f'stroke="{C["ink"]}" stroke-width="{s}" stroke-linejoin="round"'
     return "".join([
         f'<defs><clipPath id="{uid}b"><rect x="14" y="54" width="92" height="52" rx="18"/></clipPath>',
         f'<clipPath id="{uid}w"><rect x="32" y="66" width="56" height="22" rx="11"/></clipPath></defs>',
-        f'<rect x="54" y="18" width="12" height="30" rx="4" fill="{C["lilac_deep"]}" {o}/>',
-        f'<rect x="30" y="10" width="60" height="14" rx="7" fill="{C["lilac"]}" {o}/>',
-        f'<g clip-path="url(#{uid}b)"><rect x="14" y="54" width="92" height="52" fill="{C["butter_deep"]}"/>',
-        f'<rect x="14" y="40" width="92" height="56" rx="18" fill="{C["butter"]}"/></g>',
+        f'<rect x="54" y="18" width="12" height="30" rx="4" fill="{C["blue_deep"]}" {o}/>',
+        f'<rect x="30" y="10" width="60" height="14" rx="7" fill="{C["blue"]}" {o}/>',
+        f'<g clip-path="url(#{uid}b)"><rect x="14" y="54" width="92" height="52" fill="{C["yellow_deep"]}"/>',
+        f'<rect x="14" y="40" width="92" height="56" rx="18" fill="{C["yellow"]}"/></g>',
         f'<rect x="14" y="54" width="92" height="52" rx="18" fill="none" {o}/>',
         f'<rect x="32" y="66" width="56" height="22" rx="11" fill="{C["cream"]}"/>',
         f'<rect x="32" y="76" width="56" height="12" fill="{C["juice"]}" clip-path="url(#{uid}w)"/>',
         f'<rect x="32" y="66" width="56" height="22" rx="11" fill="none" stroke="{C["ink"]}" stroke-width="{s * 0.7:g}"/>',
-        f'<rect x="24" y="40" width="72" height="16" rx="8" fill="{C["lilac"]}" {o}/>',
+        f'<rect x="24" y="40" width="72" height="16" rx="8" fill="{C["blue"]}" {o}/>',
         drop(11, 38, 1.0, 130, s * 0.7), drop(109, 38, 1.0, -130, s * 0.7), drop(104, 16, 0.72, -115, s * 0.7),
     ])
 
@@ -108,19 +108,19 @@ icons = {
     "look": (f'<circle cx="20" cy="20" r="12.5" fill="{C["sky_light"]}" {o}/>'
              f'<circle cx="15.5" cy="15.5" r="3" fill="{C["paper"]}"/>'
              f'<line x1="30" y1="30" x2="41" y2="41" stroke="{C["ink"]}" stroke-width="10" stroke-linecap="round"/>'
-             f'<line x1="30" y1="30" x2="41" y2="41" stroke="{C["butter_deep"]}" stroke-width="4" stroke-linecap="round"/>'),
+             f'<line x1="30" y1="30" x2="41" y2="41" stroke="{C["yellow_deep"]}" stroke-width="4" stroke-linecap="round"/>'),
     "juicer": f'<g transform="translate(0,1.5) scale(0.4)">{mark(S / 0.4, "j")}</g>',
-    "pipe": (f'<rect x="8" y="18" width="32" height="12" rx="3" fill="{C["lilac"]}" {o}/>'
+    "pipe": (f'<rect x="8" y="18" width="32" height="12" rx="3" fill="{C["blue"]}" {o}/>'
              f'<rect x="14" y="21" width="20" height="3" rx="1.5" fill="{C["paper"]}" opacity="0.8"/>'
-             f'<rect x="4" y="12.5" width="8" height="23" rx="3" fill="{C["lilac_deep"]}" {o}/>'
-             f'<rect x="36" y="12.5" width="8" height="23" rx="3" fill="{C["lilac_deep"]}" {o}/>'),
+             f'<rect x="4" y="12.5" width="8" height="23" rx="3" fill="{C["blue_deep"]}" {o}/>'
+             f'<rect x="36" y="12.5" width="8" height="23" rx="3" fill="{C["blue_deep"]}" {o}/>'),
     "tank": (f'<defs><clipPath id="tb"><rect x="10" y="11" width="28" height="30" rx="7"/></clipPath></defs>'
              f'<rect x="10" y="11" width="28" height="30" rx="7" fill="{C["sky_light"]}"/>'
              f'<rect x="10" y="25" width="28" height="16" fill="{C["juice"]}" clip-path="url(#tb)"/>'
              f'<rect x="10" y="11" width="28" height="30" rx="7" fill="none" {o}/>'
              f'<rect x="15" y="15" width="3" height="8" rx="1.5" fill="{C["paper"]}"/>'
-             f'<rect x="12" y="5.5" width="24" height="7" rx="3.5" fill="{C["butter_deep"]}" {o}/>'
-             f'<rect x="8.5" y="38" width="31" height="6.5" rx="3.25" fill="{C["butter_deep"]}" {o}/>'),
+             f'<rect x="12" y="5.5" width="24" height="7" rx="3.5" fill="{C["yellow_deep"]}" {o}/>'
+             f'<rect x="8.5" y="38" width="31" height="6.5" rx="3.25" fill="{C["yellow_deep"]}" {o}/>'),
     "remove": (f'<circle cx="24" cy="24" r="17" fill="{C["danger_soft"]}" {o}/>'
                f'<path d="M17,17 L31,31 M31,17 L17,31" stroke="{C["ink"]}" stroke-width="4.5" stroke-linecap="round"/>'),
 }

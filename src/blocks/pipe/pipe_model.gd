@@ -1,7 +1,7 @@
 class_name PipeModel
 extends BlockModel
-## A lilac pipe, as on the Pipe icon: an arm towards every neighbouring fluid
-## block, a deep-lilac flange where it meets the next block, and a round
+## A blue pipe, as on the Pipe icon: an arm towards every neighbouring fluid
+## block, a deep-blue flange where it meets the next block, and a round
 ## joint where arms meet at an angle. The window showing the fluid inside is
 ## drawn separately ([FluidFlowRenderer]).
 
@@ -9,8 +9,8 @@ extends BlockModel
 @export var radius := 0.14
 @export var flange_radius := 0.19
 @export var flange_length := 0.08
-@export var pipe_color := Palette.LILAC
-@export var flange_color := Palette.LILAC_DEEP
+@export var pipe_color := Palette.BLUE
+@export var flange_color := Palette.BLUE_DEEP
 
 const _CENTER := Vector3(0.5, 0.5, 0.5)
 

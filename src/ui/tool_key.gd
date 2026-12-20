@@ -2,7 +2,7 @@ class_name ToolKey
 extends Button
 ## A tool in the tray: a chunky plastic key with an icon over a one-word
 ## label. Pressing slides it straight down onto its lip; selecting turns its
-## face butter-yellow. Both move smoothly, like a well-oiled machine.
+## face yellow. Both move smoothly, like a well-oiled machine.
 
 const SIZE := Vector2(76, 76)
 const LIP := 5.0
@@ -49,8 +49,8 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var offset := _depth * (LIP - 1.0)
-	_lip.bg_color = Palette.TRAY_LIP.lerp(Palette.BUTTER_DEEP, _selected_amount)
-	_face.bg_color = Palette.CREAM.lerp(Palette.BUTTER, _selected_amount)
+	_lip.bg_color = Palette.TRAY_LIP.lerp(Palette.YELLOW_DEEP, _selected_amount)
+	_face.bg_color = Palette.CREAM.lerp(Palette.YELLOW, _selected_amount)
 	draw_style_box(_lip, Rect2(Vector2(0, LIP), SIZE))
 	draw_style_box(_face, Rect2(Vector2(0, offset), SIZE))
 	if key_icon:
