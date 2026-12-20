@@ -14,6 +14,25 @@ func surface(material: Material) -> MeshSurfaceBuffer:
 	return buffer
 
 
+## How many vertices each surface holds now, for [method transform_since].
+func mark() -> Dictionary[Material, int]:
+	var counts: Dictionary[Material, int] = {}
+	for material in _surfaces:
+		counts[material] = _surfaces[material].get_vertex_count()
+	return counts
+
+
+## Moves every vertex added since [param since] by [param transform], applied
+## around [param pivot] (so a model built in a cell can be scaled in place).
+func transform_since(since: Dictionary[Material, int], transform: Transform3D, pivot: Vector3) -> void:
+	var normal_basis := transform.basis.inverse().transposed()
+	for material in _surfaces:
+		var buffer := _surfaces[material]
+		for i in range(since.get(material, 0), buffer.get_vertex_count()):
+			buffer.vertices[i] = pivot + transform * (buffer.vertices[i] - pivot)
+			buffer.normals[i] = (normal_basis * buffer.normals[i]).normalized()
+
+
 ## The finished mesh, or null if nothing was added.
 func build_mesh() -> ArrayMesh:
 	var mesh := ArrayMesh.new()

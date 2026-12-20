@@ -21,9 +21,9 @@ config/icon="res://icon.png"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 
-[input_devices]
+[gui]
 
-pointing/emulate_mouse_from_touch=false
+theme/custom="res://content/ui/game_theme.tres"
 
 [rendering]
 

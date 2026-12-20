@@ -47,6 +47,84 @@ static func add_blob(surface: MeshSurfaceBuffer, center: Vector3, radii: Vector3
 		surface.add_triangle(first + triangles[t], first + triangles[t + 1], first + triangles[t + 2], outward)
 
 
+## Adds a box from [param min_corner] to [param max_corner] with its edges
+## and corners rounded by [param radius] (flat colour, smooth normals).
+static func add_rounded_box(surface: MeshSurfaceBuffer, min_corner: Vector3, max_corner: Vector3,
+		radius: float, color: Color, segments: int = 2) -> void:
+	var size := max_corner - min_corner
+	radius = minf(radius, minf(size.x, minf(size.y, size.z)) * 0.5 - 0.0001)
+	var inner_min := min_corner + Vector3.ONE * radius
+	var inner_max := max_corner - Vector3.ONE * radius
+	var steps := PackedFloat32Array()
+	for k in segments + 1:
+		steps.append(radius * tan(k * PI * 0.25 / segments))
+	var breaks: Array[PackedFloat32Array] = []
+	for axis in 3:
+		var points := PackedFloat32Array([min_corner[axis]])
+		for k in range(segments - 1, -1, -1):
+			points.append(inner_min[axis] - steps[k])
+		for k in segments:
+			points.append(inner_max[axis] + steps[k])
+		points.append(max_corner[axis])
+		breaks.append(points)
+	for face in 6:
+		var normal_axis := face / 2
+		var positive := face % 2 == 0
+		var u_axis := (normal_axis + 1) % 3
+		var v_axis := (normal_axis + 2) % 3
+		var outward := Vector3.ZERO
+		outward[normal_axis] = 1.0 if positive else -1.0
+		var first := surface.get_vertex_count()
+		var p := Vector3.ZERO
+		p[normal_axis] = max_corner[normal_axis] if positive else min_corner[normal_axis]
+		for v in breaks[v_axis]:
+			p[v_axis] = v
+			for u in breaks[u_axis]:
+				p[u_axis] = u
+				var c := p.clamp(inner_min, inner_max)
+				var n := (p - c).normalized()
+				surface.add_vertex(c + n * radius, n, color)
+		var row := breaks[u_axis].size()
+		for j in breaks[v_axis].size() - 1:
+			for i in row - 1:
+				var a := first + j * row + i
+				surface.add_triangle(a, a + 1, a + row + 1, outward)
+				surface.add_triangle(a, a + row + 1, a + row, outward)
+
+
+## Adds a cylinder from [param from] to [param to]. Ends are capped unless
+## told otherwise (an end hidden inside something else needs no cap).
+static func add_cylinder(surface: MeshSurfaceBuffer, from: Vector3, to: Vector3, radius: float,
+		color: Color, segments: int = 16, cap_from := true, cap_to := true) -> void:
+	var axis := (to - from).normalized()
+	var side := axis.cross(Vector3.UP if absf(axis.y) < 0.9 else Vector3.RIGHT).normalized()
+	var other := axis.cross(side)
+	var first := surface.get_vertex_count()
+	for i in segments:
+		var angle := TAU * i / segments
+		var n := side * cos(angle) + other * sin(angle)
+		surface.add_vertex(from + n * radius, n, color)
+		surface.add_vertex(to + n * radius, n, color)
+	for i in segments:
+		var a := first + i * 2
+		var b := first + ((i + 1) % segments) * 2
+		var outward := side * cos(TAU * (i + 0.5) / segments) + other * sin(TAU * (i + 0.5) / segments)
+		surface.add_triangle(a, b, b + 1, outward)
+		surface.add_triangle(a, b + 1, a + 1, outward)
+	for cap in [[cap_from, from, -axis], [cap_to, to, axis]]:
+		if not cap[0]:
+			continue
+		var center: Vector3 = cap[1]
+		var n: Vector3 = cap[2]
+		var hub := surface.add_vertex(center, n, color)
+		var ring := surface.get_vertex_count()
+		for i in segments:
+			var angle := TAU * i / segments
+			surface.add_vertex(center + (side * cos(angle) + other * sin(angle)) * radius, n, color)
+		for i in segments:
+			surface.add_triangle(hub, ring + i, ring + (i + 1) % segments, n)
+
+
 ## Three random lumps for [method add_blob].
 static func random_lumps(rng: RandomNumberGenerator, amplitude: float, frequency: float) -> Array[Vector4]:
 	var lumps: Array[Vector4] = []

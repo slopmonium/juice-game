@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BuildMenu" load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://src/building/build_menu.gd" id="1"]
+[ext_resource type="Script" path="res://src/building/build_item.gd" id="2"]
+[ext_resource type="Script" path="res://src/building/adjacent_placement.gd" id="3"]
+[ext_resource type="Script" path="res://src/building/replace_placement.gd" id="4"]
+[ext_resource type="Texture2D" path="res://content/icons/juicer.png" id="5"]
+[ext_resource type="Texture2D" path="res://content/icons/pipe.png" id="6"]
+[ext_resource type="Texture2D" path="res://content/icons/tank.png" id="7"]
+
+[sub_resource type="Resource" id="on_bush"]
+script = ExtResource("4")
+replaces = &"berry_bush"
+
+[sub_resource type="Resource" id="next_to_face"]
+script = ExtResource("3")
+
+[sub_resource type="Resource" id="juicer"]
+script = ExtResource("2")
+display_name = "Juicer"
+icon = ExtResource("5")
+block = &"juicer"
+placement = SubResource("on_bush")
+
+[sub_resource type="Resource" id="pipe"]
+script = ExtResource("2")
+display_name = "Pipe"
+icon = ExtResource("6")
+block = &"pipe"
+placement = SubResource("next_to_face")
+drag_builds_line = true
+
+[sub_resource type="Resource" id="tank"]
+script = ExtResource("2")
+display_name = "Tank"
+icon = ExtResource("7")
+block = &"tank"
+placement = SubResource("next_to_face")
+
+[resource]
+script = ExtResource("1")
+items = Array[ExtResource("2")]([SubResource("juicer"), SubResource("pipe"), SubResource("tank")])

@@ -1,0 +1,37 @@
+class_name RemoveTool
+extends WorldTool
+## Tap a built block to remove it (a juicer gives its bush back).
+
+var _pressed := false
+var _pressed_cell := Vector3i.ZERO
+
+
+func hover(hit: VoxelRaycast.Hit) -> void:
+	_show(hit.position if hit else null)
+
+
+func press(hit: VoxelRaycast.Hit, _screen_position: Vector2) -> void:
+	_pressed = true
+	_pressed_cell = hit.position
+	_show(hit.position)
+
+
+func release(_screen_position: Vector2, tap: bool) -> void:
+	if tap and _pressed:
+		context.builder.remove(_pressed_cell)
+	_pressed = false
+	context.highlighter.clear()
+
+
+func cancel() -> void:
+	_pressed = false
+	super()
+
+
+func _show(cell: Variant) -> void:
+	if cell == null:
+		context.highlighter.clear()
+	elif context.builder.can_remove(cell):
+		context.highlighter.show_cell(cell, CellHighlighter.Style.REMOVE)
+	else:
+		context.highlighter.show_cell(cell, CellHighlighter.Style.INVALID)

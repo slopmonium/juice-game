@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://src/main.gd" id="1_main"]
 [ext_resource type="Resource" path="res://content/block_catalog.tres" id="2_catalog"]
@@ -8,6 +8,15 @@
 [ext_resource type="Script" path="res://src/camera/orbit_camera_rig.gd" id="6_rig"]
 [ext_resource type="Script" path="res://src/input/pointer_gestures.gd" id="7_gestures"]
 [ext_resource type="Script" path="res://src/input/world_pointer_controller.gd" id="8_pointer"]
+[ext_resource type="Script" path="res://src/simulation/simulation_clock.gd" id="9_clock"]
+[ext_resource type="Script" path="res://src/fluids/fluid_level_renderer.gd" id="10_levels"]
+[ext_resource type="Script" path="res://src/view/cell_highlighter.gd" id="11_highlighter"]
+[ext_resource type="Script" path="res://src/tools/tool_controller.gd" id="12_tools"]
+[ext_resource type="Script" path="res://src/ui/build_toolbar.gd" id="13_toolbar"]
+[ext_resource type="Script" path="res://src/ui/block_info_panel.gd" id="14_info"]
+[ext_resource type="Resource" path="res://content/build_menu.tres" id="15_menu"]
+[ext_resource type="Texture2D" path="res://content/icons/look.png" id="16_look"]
+[ext_resource type="Texture2D" path="res://content/icons/remove.png" id="17_remove"]
 
 [sub_resource type="Resource" id="island"]
 script = ExtResource("3_island")
@@ -79,3 +88,56 @@ script = ExtResource("7_gestures")
 script = ExtResource("8_pointer")
 gestures = NodePath("../PointerGestures")
 camera_rig = NodePath("../CameraRig")
+
+[node name="SimulationClock" type="Node" parent="."]
+script = ExtResource("9_clock")
+
+[node name="FluidLevels" type="Node3D" parent="."]
+script = ExtResource("10_levels")
+
+[node name="Highlighter" type="Node3D" parent="."]
+script = ExtResource("11_highlighter")
+
+[node name="ToolController" type="Node" parent="." node_paths=PackedStringArray("pointer")]
+script = ExtResource("12_tools")
+pointer = NodePath("../PointerController")
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Toolbar" type="HBoxContainer" parent="UI"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -112.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+script = ExtResource("13_toolbar")
+menu = ExtResource("15_menu")
+inspect_icon = ExtResource("16_look")
+remove_icon = ExtResource("17_remove")
+
+[node name="InfoPanel" type="PanelContainer" parent="UI" node_paths=PackedStringArray("title", "details")]
+visible = false
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 316.0
+offset_bottom = 96.0
+mouse_filter = 2
+script = ExtResource("14_info")
+title = NodePath("Lines/Title")
+details = NodePath("Lines/Details")
+
+[node name="Lines" type="VBoxContainer" parent="UI/InfoPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="UI/InfoPanel/Lines"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+
+[node name="Details" type="Label" parent="UI/InfoPanel/Lines"]
+layout_mode = 2

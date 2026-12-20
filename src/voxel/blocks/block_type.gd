@@ -22,6 +22,16 @@ extends Resource
 ## Optional template for per-block runtime state, copied for every placed
 ## block. Leave empty for blocks without state.
 @export var state_template: BlockState
+## How the block takes part in fluid networks (pipes, tanks, producers);
+## empty for blocks that have nothing to do with fluids.
+@export var fluid: FluidBlockSpec
+
+@export_group("Building")
+## Whether the player can remove this block with the Remove tool.
+@export var removable := false
+## What a removed block turns into (e.g. a juicer gives its bush back);
+## empty for air.
+@export var removes_to: StringName
 
 
 ## Returns fresh state for a newly placed block, or null if it has none.

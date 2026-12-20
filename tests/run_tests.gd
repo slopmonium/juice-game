@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_berry_removal()
 	_test_raycast()
 	await _test_drag_on_empty_space_orbits()
+	await preload("res://tests/test_factory.gd").new().run(_check, self)
 	print("%d checks, %d failed" % [_checks, _failures])
 	if _failures == 0:
 		print("ALL TESTS PASSED")
@@ -219,7 +220,7 @@ func _test_drag_on_empty_space_orbits() -> void:
 	var island_point := camera.unproject_position(rig.global_position)
 
 	var pressed_blocks := []
-	controller.block_pressed.connect(func(h: VoxelRaycast.Hit) -> void: pressed_blocks.append(h))
+	controller.block_pressed.connect(func(h: VoxelRaycast.Hit, _at: Vector2) -> void: pressed_blocks.append(h))
 	var yaw := rig.yaw_degrees
 	controller._on_pressed(island_point)
 	controller._on_dragged(island_point, Vector2(40, 0))

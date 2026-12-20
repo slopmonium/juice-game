@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="BlockType" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://src/voxel/blocks/block_type.gd" id="1"]
+[ext_resource type="Script" path="res://src/voxel/blocks/model_appearance.gd" id="2"]
+[ext_resource type="Script" path="res://src/voxel/blocks/composite_model.gd" id="3"]
+[ext_resource type="Script" path="res://src/voxel/blocks/model_part.gd" id="4"]
+[ext_resource type="Script" path="res://src/blocks/berry_bush/berry_bush_model.gd" id="5"]
+[ext_resource type="Script" path="res://src/blocks/juicer/juicer_frame_model.gd" id="6"]
+[ext_resource type="Script" path="res://src/fluids/fluid_block_spec.gd" id="7"]
+[ext_resource type="Resource" path="res://content/fluids/berry_juice.tres" id="8"]
+[ext_resource type="Material" path="res://content/materials/foliage.tres" id="9"]
+[ext_resource type="Material" path="res://content/materials/berry.tres" id="10"]
+[ext_resource type="Material" path="res://content/materials/machine.tres" id="11"]
+
+[sub_resource type="Resource" id="bush"]
+script = ExtResource("5")
+leaf_material = ExtResource("9")
+berry_material = ExtResource("10")
+
+[sub_resource type="Resource" id="bush_part"]
+script = ExtResource("4")
+model = SubResource("bush")
+transform = Transform3D(0.78, 0, 0, 0, 0.78, 0, 0, 0, 0.78, 0.11, 0.09, 0.11)
+
+[sub_resource type="Resource" id="frame"]
+script = ExtResource("6")
+material = ExtResource("11")
+
+[sub_resource type="Resource" id="frame_part"]
+script = ExtResource("4")
+model = SubResource("frame")
+
+[sub_resource type="Resource" id="model"]
+script = ExtResource("3")
+parts = Array[ExtResource("4")]([SubResource("bush_part"), SubResource("frame_part")])
+
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("2")
+model = SubResource("model")
+
+[sub_resource type="Resource" id="fluid"]
+script = ExtResource("7")
+capacity_ml = 100
+production_ml_per_tick = 2
+produced_fluid = ExtResource("8")
+
+[resource]
+script = ExtResource("1")
+id = &"juicer"
+display_name = "Juicer"
+appearance = SubResource("appearance")
+occludes = false
+fluid = SubResource("fluid")
+removable = true
+removes_to = &"berry_bush"

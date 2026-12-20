@@ -1,9 +1,10 @@
 class_name PointerGestures
 extends Node
 ## Turns mouse and touch input into a few device-independent gestures:
-## a one-pointer press / drag / release, two-finger pinch, and wheel zoom.
-## Touches are handled directly (mouse emulation from touch is off in the
-## project settings), so a tap never arrives twice.
+## a one-pointer press / drag / release, two-finger pinch, wheel zoom and
+## (mouse only) hover. Godot also turns touches into emulated mouse events
+## so UI buttons work on touch screens; those are ignored here, so a touch
+## never arrives twice.
 
 signal pressed(position: Vector2)
 signal dragged(position: Vector2, relative: Vector2)
@@ -14,6 +15,8 @@ signal cancelled
 signal pinched(factor: float, center: Vector2)
 ## Mouse wheel steps; positive is towards the user (zoom out).
 signal scrolled(steps: float, position: Vector2)
+## The mouse moved without a button held.
+signal hovered(position: Vector2)
 
 var _mouse_down := false
 var _touches: Dictionary[int, Vector2] = {}
@@ -21,10 +24,15 @@ var _drag_touch := -1
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	if event is InputEventMouseButton:
 		_on_mouse_button(event)
-	elif event is InputEventMouseMotion and _mouse_down:
-		dragged.emit(event.position, event.relative)
+	elif event is InputEventMouseMotion:
+		if _mouse_down:
+			dragged.emit(event.position, event.relative)
+		else:
+			hovered.emit(event.position)
 	elif event is InputEventScreenTouch:
 		_on_touch(event)
 	elif event is InputEventScreenDrag:
@@ -39,6 +47,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_mouse_button(event: InputEventMouseButton) -> void:
 	match event.button_index:
 		MOUSE_BUTTON_LEFT:
+			if event.pressed == _mouse_down:
+				return  # A release whose press went to the UI, or vice versa.
 			_mouse_down = event.pressed
 			if event.pressed:
 				pressed.emit(event.position)

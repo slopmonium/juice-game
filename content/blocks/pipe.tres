@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="BlockType" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/voxel/blocks/block_type.gd" id="1"]
+[ext_resource type="Script" path="res://src/voxel/blocks/model_appearance.gd" id="2"]
+[ext_resource type="Script" path="res://src/blocks/pipe/pipe_model.gd" id="3"]
+[ext_resource type="Script" path="res://src/fluids/fluid_block_spec.gd" id="4"]
+[ext_resource type="Material" path="res://content/materials/machine.tres" id="5"]
+
+[sub_resource type="Resource" id="model"]
+script = ExtResource("3")
+material = ExtResource("5")
+
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("2")
+model = SubResource("model")
+
+[sub_resource type="Resource" id="fluid"]
+script = ExtResource("4")
+capacity_ml = 100
+
+[resource]
+script = ExtResource("1")
+id = &"pipe"
+display_name = "Pipe"
+appearance = SubResource("appearance")
+occludes = false
+fluid = SubResource("fluid")
+removable = true
