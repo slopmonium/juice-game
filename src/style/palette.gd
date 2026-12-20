@@ -22,3 +22,8 @@ const BLUE := Color("3d8be8")
 const BLUE_DEEP := Color("1f5cb5")
 const DANGER := Color("d93b3b")
 const DANGER_SOFT := Color("ffb4a8")
+## Fluid ports: a teal collar takes fluid in, an orange one sends it out, a
+## small grey cap marks a side that could have a port but is off.
+const PORT_IN := Color("2ec4b6")
+const PORT_OUT := Color("ff8a1f")
+const PORT_OFF := Color("b8c2cf")

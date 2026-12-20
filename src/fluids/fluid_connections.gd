@@ -9,9 +9,24 @@ static func spec_at(world: VoxelWorld, position: Vector3i) -> FluidBlockSpec:
 
 
 ## Whether the fluid blocks at [param position] and the next cell along
-## [param direction] are connected. Any two neighbouring fluid blocks are.
+## [param direction] are connected: two conduits always are; a conduit and a
+## machine are where the machine has a port (in or out) on that side; two
+## machines are where an out port meets an in port.
 static func connects(world: VoxelWorld, position: Vector3i, direction: Vector3i) -> bool:
-	return spec_at(world, position) != null and spec_at(world, position + direction) != null
+	var here := spec_at(world, position)
+	var there := spec_at(world, position + direction)
+	if here == null or there == null:
+		return false
+	if here.conduit and there.conduit:
+		return true
+	var leaving := FluidPorts.role_at(world, position, direction)
+	var arriving := FluidPorts.role_at(world, position + direction, -direction)
+	if here.conduit:
+		return arriving != FluidPorts.Role.OFF
+	if there.conduit:
+		return leaving != FluidPorts.Role.OFF
+	return (leaving == FluidPorts.Role.OUT and arriving == FluidPorts.Role.IN) \
+			or (leaving == FluidPorts.Role.IN and arriving == FluidPorts.Role.OUT)
 
 
 ## The directions a pipe-like block at [param position] runs in: towards each

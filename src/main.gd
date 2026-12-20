@@ -16,6 +16,7 @@ extends Node3D
 @onready var _tools: ToolController = $ToolController
 @onready var _toolbar: ToolTray = $UI/Toolbar
 @onready var _info_panel: BlockInfoPanel = $UI/InfoPanel
+@onready var _port_chips: PortChips = $UI/PortChips
 
 var world: VoxelWorld
 var fluids: FluidSystem
@@ -36,7 +37,7 @@ func _ready() -> void:
 	_renderer.show_world(world, visibility)
 	_fluid_levels.show_fluids(world, fluids, visibility, motion)
 	_fluid_flow.setup(world, fluids, visibility, motion)
-	_machines.setup(world, _renderer.mesher, visibility, motion, fluids.is_producing)
+	_machines.setup(world, _renderer.mesher, visibility, motion, fluids.is_working)
 	_transitions.setup(world, _renderer.mesher, visibility, motion, builder)
 	_highlighter.motion = motion
 	_toolbar.motion = motion
@@ -50,7 +51,9 @@ func _ready() -> void:
 	context.highlighter = _highlighter
 	context.selection = BlockSelection.new()
 	_tools.setup(context)
-	_info_panel.bind(context.selection, BlockDescriber.new(world, fluids), _clock)
+	var port_editing := PortEditing.new(context.selection)
+	_info_panel.bind(context.selection, BlockDescriber.standard(world, fluids), _clock, port_editing)
+	_port_chips.setup(world, _camera_rig.camera, port_editing)
 	_toolbar.inspect_selected.connect(func() -> void: _tools.use_tool(InspectTool.new()))
 	_toolbar.build_selected.connect(func(item: BuildItem) -> void: _tools.use_tool(BuildTool.new(item)))
 	_toolbar.remove_selected.connect(func() -> void: _tools.use_tool(RemoveTool.new()))

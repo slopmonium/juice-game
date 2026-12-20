@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://src/main.gd" id="1_main"]
 [ext_resource type="Resource" path="res://content/block_catalog.tres" id="2_catalog"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://src/ui/tool_tray.gd" id="13_toolbar"]
 [ext_resource type="Script" path="res://src/ui/fill_gauge.gd" id="22_gauge"]
 [ext_resource type="Script" path="res://src/ui/block_info_panel.gd" id="14_info"]
+[ext_resource type="Script" path="res://src/ui/port_chips.gd" id="23_chips"]
 [ext_resource type="Resource" path="res://content/build_menu.tres" id="15_menu"]
 [ext_resource type="Texture2D" path="res://content/icons/look.svg" id="16_look"]
 [ext_resource type="Texture2D" path="res://content/icons/remove.svg" id="17_remove"]
@@ -133,18 +134,29 @@ menu = ExtResource("15_menu")
 inspect_icon = ExtResource("16_look")
 remove_icon = ExtResource("17_remove")
 
-[node name="InfoPanel" type="PanelContainer" parent="UI" node_paths=PackedStringArray("title", "details", "gauge")]
+[node name="PortChips" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("23_chips")
+
+[node name="InfoPanel" type="PanelContainer" parent="UI" node_paths=PackedStringArray("title", "details", "gauge", "mode_button", "port_summary")]
 visible = false
 custom_minimum_size = Vector2(320, 0)
 offset_left = 16.0
 offset_top = 16.0
 offset_right = 296.0
 offset_bottom = 96.0
-mouse_filter = 2
 script = ExtResource("14_info")
 title = NodePath("Lines/Title")
 details = NodePath("Lines/Details")
 gauge = NodePath("Lines/Gauge")
+mode_button = NodePath("Lines/Footer/ModeButton")
+port_summary = NodePath("Lines/Footer/PortSummary")
 
 [node name="Lines" type="VBoxContainer" parent="UI/InfoPanel"]
 layout_mode = 2
@@ -166,3 +178,15 @@ autowrap_mode = 3
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("22_gauge")
+
+[node name="Footer" type="HBoxContainer" parent="UI/InfoPanel/Lines"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ModeButton" type="Button" parent="UI/InfoPanel/Lines/Footer"]
+layout_mode = 2
+text = "Ports"
+
+[node name="PortSummary" type="Label" parent="UI/InfoPanel/Lines/Footer"]
+layout_mode = 2

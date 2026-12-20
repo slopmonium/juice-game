@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BlockType" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="BlockType" load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://src/voxel/blocks/block_type.gd" id="1"]
 [ext_resource type="Script" path="res://src/voxel/blocks/model_appearance.gd" id="2"]
@@ -13,6 +13,8 @@
 [ext_resource type="Material" path="res://content/materials/foliage.tres" id="9"]
 [ext_resource type="Material" path="res://content/materials/berry.tres" id="10"]
 [ext_resource type="Material" path="res://content/materials/machine.tres" id="11"]
+[ext_resource type="Script" path="res://src/fluids/fluid_port_state.gd" id="14"]
+[ext_resource type="Script" path="res://src/blocks/ports/port_collar_model.gd" id="15"]
 
 [sub_resource type="Resource" id="bush"]
 script = ExtResource("5")
@@ -32,9 +34,19 @@ material = ExtResource("11")
 script = ExtResource("4")
 model = SubResource("tub")
 
+[sub_resource type="Resource" id="ports_model"]
+script = ExtResource("15")
+material = ExtResource("11")
+body_reach = 0.44
+bracket_bottom = 0.34
+
+[sub_resource type="Resource" id="ports_part"]
+script = ExtResource("4")
+model = SubResource("ports_model")
+
 [sub_resource type="Resource" id="model"]
 script = ExtResource("3")
-parts = Array[ExtResource("4")]([SubResource("bush_part"), SubResource("tub_part")])
+parts = Array[ExtResource("4")]([SubResource("bush_part"), SubResource("tub_part"), SubResource("ports_part")])
 
 [sub_resource type="Resource" id="press"]
 script = ExtResource("12")
@@ -50,11 +62,16 @@ period = 1.2
 script = ExtResource("2")
 model = SubResource("model")
 
+[sub_resource type="Resource" id="ports"]
+script = ExtResource("14")
+
 [sub_resource type="Resource" id="fluid"]
 script = ExtResource("7")
 capacity_ml = 100
 production_ml_per_tick = 2
 produced_fluid = ExtResource("8")
+port_faces = Array[Vector3i]([Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)])
+default_port_role = 2
 
 [resource]
 script = ExtResource("1")
@@ -62,6 +79,7 @@ id = &"juicer"
 display_name = "Juicer"
 appearance = SubResource("appearance")
 occludes = false
+state_template = SubResource("ports")
 fluid = SubResource("fluid")
 moving_part = SubResource("press_part")
 removable = true

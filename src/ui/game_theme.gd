@@ -9,6 +9,10 @@ const STICKER := &"Sticker"
 const TRAY := &"Tray"
 ## Theme type of a sticker's title.
 const STICKER_TITLE := &"StickerTitle"
+## Theme type of a short bold note on a sticker (beside its button).
+const STICKER_NOTE := &"StickerNote"
+## Theme type of the button on a sticker (a menu's Ports / Done).
+const STICKER_BUTTON := &"StickerButton"
 
 static var _fonts: Dictionary[int, FontVariation] = {}
 
@@ -43,6 +47,19 @@ static func build() -> Theme:
 
 	theme.set_type_variation(STICKER, &"PanelContainer")
 	theme.set_stylebox(&"panel", STICKER, _sticker())
+	theme.set_type_variation(STICKER_NOTE, &"Label")
+	theme.set_font(&"font", STICKER_NOTE, font(800))
+	theme.set_color(&"font_color", STICKER_NOTE, Palette.INK)
+
+	theme.set_type_variation(STICKER_BUTTON, &"Button")
+	theme.set_font(&"font", STICKER_BUTTON, font(800))
+	theme.set_font_size(&"font_size", STICKER_BUTTON, 15)
+	for state in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_focus_color", &"font_hover_pressed_color"]:
+		theme.set_color(state, STICKER_BUTTON, Palette.INK)
+	theme.set_stylebox(&"normal", STICKER_BUTTON, _key(Palette.YELLOW, 0))
+	theme.set_stylebox(&"hover", STICKER_BUTTON, _key(Palette.YELLOW.lightened(0.15), 0))
+	theme.set_stylebox(&"pressed", STICKER_BUTTON, _key(Palette.YELLOW, 3))
+	theme.set_stylebox(&"focus", STICKER_BUTTON, StyleBoxEmpty.new())
 	theme.set_type_variation(TRAY, &"PanelContainer")
 	theme.set_stylebox(&"panel", TRAY, _tray())
 	return theme
@@ -75,4 +92,21 @@ static func _tray() -> StyleBoxFlat:
 	box.shadow_offset = Vector2(0, 6)
 	box.set_content_margin_all(12)
 	box.content_margin_bottom = 8
+	return box
+
+
+## A small yellow key with a deep-yellow lip below it; [param pressed] px of
+## the lip are pushed down.
+static func _key(color: Color, pressed: int) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.border_color = Palette.YELLOW_DEEP
+	box.border_width_bottom = 4 - pressed
+	box.set_corner_radius_all(12)
+	box.content_margin_left = 18
+	box.content_margin_right = 18
+	box.content_margin_top = 6 + pressed
+	box.content_margin_bottom = 6
+	box.expand_margin_top = -pressed
+	box.anti_aliasing_size = 1.0
 	return box

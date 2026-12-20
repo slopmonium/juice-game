@@ -1,20 +1,20 @@
 class_name FluidFlow
-## Which way fluid runs through each network: away from the blocks that make
-## it. Fluid in a network flows only while it is producing.
+## Which way fluid runs through each network: away from the machines' out
+## ports that feed it. Fluid in a network flows only while it is moving.
 
 
-## For every block of a producing network, its distance in blocks from the
-## nearest producer in that network.
+## For every pipe of a flowing network, its distance in blocks from the
+## nearest pipe that an out port feeds.
 static func distances(world: VoxelWorld, fluids: FluidSystem) -> Dictionary[Vector3i, int]:
 	var result: Dictionary[Vector3i, int] = {}
 	for network in fluids.get_networks():
-		if not network.is_producing():
+		if not network.is_flowing() or network.positions.is_empty():
 			continue
 		var members: Dictionary[Vector3i, bool] = {}
 		var queue: Array[Vector3i] = []
 		for position in network.positions:
 			members[position] = true
-			if FluidConnections.spec_at(world, position).production_ml_per_tick > 0:
+			if _is_fed(world, position):
 				result[position] = 0
 				queue.append(position)
 		var head := 0
@@ -27,3 +27,12 @@ static func distances(world: VoxelWorld, fluids: FluidSystem) -> Dictionary[Vect
 					result[next] = result[position] + 1
 					queue.append(next)
 	return result
+
+
+## Whether a machine's out port opens onto the pipe at [param position].
+static func _is_fed(world: VoxelWorld, position: Vector3i) -> bool:
+	for direction in BlockFace.DIRECTIONS:
+		if FluidPorts.role_at(world, position + direction, -direction) == FluidPorts.Role.OUT \
+				and FluidConnections.connects(world, position, direction):
+			return true
+	return false

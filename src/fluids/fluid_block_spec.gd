@@ -1,14 +1,25 @@
 class_name FluidBlockSpec
 extends Resource
-## How a block type takes part in fluid networks. Every block with a spec
-## joins any neighbouring block with one, forming a network whose blocks
-## share one pool of fluid.
+## How a block type takes part in fluid networks. Conduits (pipes) join
+## every neighbouring conduit and pass fluid along; machines keep their own
+## fluid and connect only through their ports (see [FluidPorts]).
 
 ## Fluid the block holds when full, in millilitres.
 @export var capacity_ml := 0
 ## Fluid the block adds to its network every tick (0 for pipes and tanks).
 @export var production_ml_per_tick := 0
 @export var produced_fluid: FluidType
+
+@export_group("Ports")
+## Whether the block is a conduit: it opens on every side and its fluid
+## belongs to the pipe network it is part of.
+@export var conduit := false
+## Sides of a machine that can have a port, as outward directions.
+@export var port_faces: Array[Vector3i] = []
+## What those sides start as when the machine is placed.
+@export var default_port_role := FluidPorts.Role.OFF
+## The most a port moves each tick, in millilitres.
+@export var port_rate_ml_per_tick := 50
 
 @export_group("Level display")
 ## The fluid inside is drawn as a cylinder that rises with the fill level,

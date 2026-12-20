@@ -42,11 +42,11 @@ func _mark_dirty() -> void:
 	_dirty = true
 
 
-## Rebuilds only when a network starts or stops producing or gets fluid.
+## Rebuilds only when a network starts or stops flowing or changes fluid.
 func _check_signature() -> void:
 	var signature := []
 	for network in _fluids.get_networks():
-		signature.append([network.is_producing(), network.fluid])
+		signature.append([network.is_flowing(), network.fluid])
 	if signature != _signature:
 		_signature = signature
 		_dirty = true

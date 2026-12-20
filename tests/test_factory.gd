@@ -1,6 +1,7 @@
 extends RefCounted
-## Tests for the factory: simulation clock, fluid networks, building rules
-## and the build tools end to end. Run from run_tests.gd.
+## Tests for the factory: simulation clock, building rules, pipe shapes and
+## the build tools end to end. Fluids are tested in test_fluids.gd. Run from
+## run_tests.gd.
 
 const CATALOG := preload("res://content/block_catalog.tres")
 const MENU := preload("res://content/build_menu.tres")
@@ -14,11 +15,6 @@ func run(check: Callable, tree: SceneTree) -> void:
 	_check = check
 	_tree = tree
 	_test_clock()
-	_test_juicer_alone_fills_its_buffer()
-	_test_juicer_fills_tank_through_pipes()
-	_test_two_juicers_add_up()
-	_test_tank_holds_100_litres()
-	_test_splitting_a_network_conserves_fluid()
 	_test_building_rules()
 	_test_build_line()
 	_test_pipe_arms_follow_neighbours()
@@ -54,104 +50,6 @@ func _test_clock() -> void:
 	clock.advance(3)
 	_check.call(clock.tick == ticks[0] and ticks[0] == 9 + clock.max_ticks_per_frame, "advance runs ticks at once")
 	clock.free()
-
-
-func _test_juicer_alone_fills_its_buffer() -> void:
-	var s := _setup()
-	var world: VoxelWorld = s[0]
-	var fluids: FluidSystem = s[1]
-	var builder: BlockBuilder = s[2]
-	_check.call(builder.build(_item(&"juicer"), Vector3i(0, 1, 0)), "a juicer goes on a bush")
-	for i in 10:
-		fluids.tick()
-	_check.call(fluids.get_network(Vector3i(0, 1, 0)).amount_ml == 20, "a juicer makes 2 ml per tick")
-	for i in 100:
-		fluids.tick()
-	var network := fluids.get_network(Vector3i(0, 1, 0))
-	_check.call(network.amount_ml == 100 and network.capacity_ml == 100, "a lone juicer stops when its 100 ml buffer is full")
-	var text := "\n".join(BlockDescriber.new(world, fluids).describe(Vector3i(0, 1, 0)).plain_lines())
-	_check.call(text.contains("Makes 40 ml/s of Berry Juice") and text.contains("Waiting: the network is full"),
-			"the juicer says it is full: " + text)
-
-
-func _test_juicer_fills_tank_through_pipes() -> void:
-	var s := _setup()
-	var world: VoxelWorld = s[0]
-	var fluids: FluidSystem = s[1]
-	var builder: BlockBuilder = s[2]
-	builder.build(_item(&"juicer"), Vector3i(0, 1, 0))
-	for x in range(1, 4):
-		builder.build(_item(&"pipe"), Vector3i(x, 1, 0))
-	builder.build(_item(&"tank"), Vector3i(4, 1, 0))
-	for i in 1000:
-		fluids.tick()
-	var network := fluids.get_network(Vector3i(4, 1, 0))
-	_check.call(network == fluids.get_network(Vector3i(0, 1, 0)), "juicer, pipes and tank form one network")
-	_check.call(network.amount_ml == 2000, "1000 ticks make 2 L (got %d ml)" % network.amount_ml)
-	_check.call(network.fluid.id == &"berry_juice", "the network holds berry juice")
-	var expected := 2000.0 * 100000.0 / (100000 + 300 + 100)
-	_check.call(absf(fluids.get_block_amount_ml(Vector3i(4, 1, 0)) - expected) < 0.01, "the tank holds its share by capacity")
-	var description := BlockDescriber.new(world, fluids).describe(Vector3i(4, 1, 0))
-	var text := "\n".join(description.plain_lines())
-	_check.call(text.contains("Berry Juice 1.99 L of 100 L"), "the tank shows its contents: " + text)
-	_check.call(absf(description.gauge - 0.0199) < 0.0001 and description.gauge_color.is_equal_approx(Palette.JUICE),
-			"the tank's gauge shows how full it is in the juice's colour")
-	_check.call(text.contains("Network 2 L of 100.4 L in 5 blocks"), "the tank shows its network: " + text)
-
-
-func _test_two_juicers_add_up() -> void:
-	var s := _setup()
-	var world: VoxelWorld = s[0]
-	var fluids: FluidSystem = s[1]
-	var builder: BlockBuilder = s[2]
-	world.set_block_named(Vector3i(2, 1, 0), &"berry_bush")
-	builder.build(_item(&"juicer"), Vector3i(0, 1, 0))
-	builder.build(_item(&"juicer"), Vector3i(2, 1, 0))
-	builder.build(_item(&"pipe"), Vector3i(1, 1, 0))
-	builder.build(_item(&"tank"), Vector3i(3, 1, 0))
-	for i in 20:
-		fluids.tick()
-	_check.call(fluids.get_network(Vector3i(3, 1, 0)).amount_ml == 80, "two juicers make 4 ml per tick")
-
-
-func _test_tank_holds_100_litres() -> void:
-	var s := _setup()
-	var fluids: FluidSystem = s[1]
-	var builder: BlockBuilder = s[2]
-	builder.build(_item(&"tank"), Vector3i(5, 1, 0))
-	_check.call(fluids.get_block_capacity_ml(Vector3i(5, 1, 0)) == 100000, "a tank holds 100 L")
-	builder.build(_item(&"juicer"), Vector3i(0, 1, 0))
-	for x in range(1, 5):
-		builder.build(_item(&"pipe"), Vector3i(x, 1, 0))
-	for i in 60000:
-		fluids.tick()
-	var network := fluids.get_network(Vector3i(5, 1, 0))
-	_check.call(network.amount_ml == network.capacity_ml and network.capacity_ml == 100500, "the network fills up and stops at its capacity")
-	_check.call(is_equal_approx(fluids.get_block_amount_ml(Vector3i(5, 1, 0)), 100000.0), "a full tank holds exactly 100 L")
-
-
-func _test_splitting_a_network_conserves_fluid() -> void:
-	var s := _setup()
-	var fluids: FluidSystem = s[1]
-	var builder: BlockBuilder = s[2]
-	builder.build(_item(&"tank"), Vector3i(1, 1, 0))
-	builder.build(_item(&"pipe"), Vector3i(2, 1, 0))
-	builder.build(_item(&"tank"), Vector3i(3, 1, 0))
-	builder.build(_item(&"juicer"), Vector3i(0, 1, 0))
-	for i in 5000:
-		fluids.tick()
-	var before := fluids.get_network(Vector3i(1, 1, 0)).amount_ml
-	var pipe_share := fluids.get_block_amount_ml(Vector3i(2, 1, 0))
-	_check.call(builder.remove(Vector3i(2, 1, 0)), "pipes can be removed")
-	var left := fluids.get_network(Vector3i(1, 1, 0))
-	var right := fluids.get_network(Vector3i(3, 1, 0))
-	_check.call(left != right, "removing the pipe splits the network")
-	_check.call(absi(left.amount_ml + right.amount_ml - roundi(before - pipe_share)) <= 1,
-			"each side keeps what it held; only the pipe's share is gone")
-	_check.call(right.production_ml_per_tick == 0 and left.production_ml_per_tick == 2, "only the juicer's side keeps producing")
-	builder.build(_item(&"pipe"), Vector3i(2, 1, 0))
-	_check.call(absi(fluids.get_network(Vector3i(1, 1, 0)).amount_ml - (left.amount_ml + right.amount_ml)) <= 1,
-			"reconnecting merges the pools")
 
 
 func _test_building_rules() -> void:

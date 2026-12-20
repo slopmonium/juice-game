@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_berry_removal()
 	_test_raycast()
 	await _test_drag_on_empty_space_orbits()
+	preload("res://tests/test_fluids.gd").new().run(_check)
 	await preload("res://tests/test_factory.gd").new().run(_check, self)
 	await preload("res://tests/test_presentation.gd").new().run(_check, self)
 	print("%d checks, %d failed" % [_checks, _failures])

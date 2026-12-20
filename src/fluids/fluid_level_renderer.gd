@@ -65,9 +65,9 @@ func _update_targets() -> void:
 	for position in _levels:
 		var capacity := _fluids.get_block_capacity_ml(position)
 		_targets[position] = _fluids.get_block_amount_ml(position) / capacity if capacity > 0 else 0.0
-		var network := _fluids.get_network(position)
-		if network and network.fluid:
-			_levels[position].material_override = _material_for(network.fluid)
+		var fluid := _fluids.get_block_fluid(position)
+		if fluid:
+			_levels[position].material_override = _material_for(fluid)
 
 
 func _place(node: MeshInstance3D, position: Vector3i, fill: float) -> void:

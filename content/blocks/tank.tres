@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BlockType" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="BlockType" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://src/voxel/blocks/block_type.gd" id="1"]
 [ext_resource type="Script" path="res://src/voxel/blocks/model_appearance.gd" id="2"]
@@ -6,15 +6,38 @@
 [ext_resource type="Script" path="res://src/fluids/fluid_block_spec.gd" id="4"]
 [ext_resource type="Material" path="res://content/materials/machine.tres" id="5"]
 [ext_resource type="Material" path="res://content/materials/glass.tres" id="6"]
+[ext_resource type="Script" path="res://src/fluids/fluid_port_state.gd" id="7"]
+[ext_resource type="Script" path="res://src/voxel/blocks/composite_model.gd" id="8"]
+[ext_resource type="Script" path="res://src/voxel/blocks/model_part.gd" id="9"]
+[ext_resource type="Script" path="res://src/blocks/ports/port_collar_model.gd" id="10"]
 
 [sub_resource type="Resource" id="model"]
 script = ExtResource("3")
 body_material = ExtResource("5")
 glass_material = ExtResource("6")
 
+[sub_resource type="Resource" id="tank_part"]
+script = ExtResource("9")
+model = SubResource("model")
+
+[sub_resource type="Resource" id="ports_model"]
+script = ExtResource("10")
+material = ExtResource("5")
+
+[sub_resource type="Resource" id="ports_part"]
+script = ExtResource("9")
+model = SubResource("ports_model")
+
+[sub_resource type="Resource" id="composite"]
+script = ExtResource("8")
+parts = Array[ExtResource("9")]([SubResource("tank_part"), SubResource("ports_part")])
+
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("2")
-model = SubResource("model")
+model = SubResource("composite")
+
+[sub_resource type="Resource" id="ports"]
+script = ExtResource("7")
 
 [sub_resource type="Resource" id="fluid"]
 script = ExtResource("4")
@@ -22,6 +45,8 @@ capacity_ml = 100000
 level_radius = 0.345
 level_bottom = 0.12
 level_top = 0.86
+port_faces = Array[Vector3i]([Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(0, 1, 0)])
+default_port_role = 1
 
 [resource]
 script = ExtResource("1")
@@ -29,6 +54,7 @@ id = &"tank"
 display_name = "Tank"
 appearance = SubResource("appearance")
 occludes = false
+state_template = SubResource("ports")
 pick_bounds = AABB(0.07, 0, 0.07, 0.86, 1, 0.86)
 fluid = SubResource("fluid")
 removable = true
