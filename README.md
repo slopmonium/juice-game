@@ -251,3 +251,9 @@ collars and rebuilds the networks.
    or splits, what it holds, its ports). For something new to show, such as an
    extractor's rate, add a `MenuSection` in `src/view/menu/` and list it in
    `BlockDescriber.standard`.
+
+## License
+
+The game's code and art are under the [MIT License](LICENSE). The Nunito
+font in `content/fonts/` keeps its own license, the SIL Open Font License
+([OFL.txt](content/fonts/OFL.txt)).
