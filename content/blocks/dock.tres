@@ -58,6 +58,7 @@ id = &"dock"
 display_name = "Dock"
 appearance = SubResource("appearance")
 occludes = false
+pick_bounds = AABB(0.03, 0, 0.03, 0.94, 0.68, 0.94)
 state_template = SubResource("ports")
 items = SubResource("items")
 removable = true
