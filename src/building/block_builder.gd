@@ -29,13 +29,32 @@ func can_build(item: BuildItem, cell: Vector3i) -> bool:
 	return true
 
 
-## Builds [param item] at [param cell] if allowed. Returns whether it did.
-func build(item: BuildItem, cell: Vector3i) -> bool:
+## Builds [param item] at [param cell] if allowed, pointing it along
+## [param facing] if it is a block that runs one way. Returns whether it did.
+func build(item: BuildItem, cell: Vector3i, facing := Vector3i.ZERO) -> bool:
 	if not can_build(item, cell):
 		return false
 	_world.set_block_named(cell, item.block)
 	Footprints.place_parts(_world, cell)
+	var state := _world.get_state(cell) as FacingState
+	if state:
+		state.set_facing(facing)
 	built.emit(cell)
+	return true
+
+
+## Whether [param cell] holds a block that [param item] builds and that can
+## be turned (a belt tapped with the Belt tool).
+func can_turn(item: BuildItem, cell: Vector3i) -> bool:
+	return item.directional and _world.get_block(cell) == _world.registry.id_of(item.block) \
+			and _world.get_state(cell) is FacingState
+
+
+## Turns the block at [param cell] a quarter turn if [param item] can.
+func turn(item: BuildItem, cell: Vector3i) -> bool:
+	if not can_turn(item, cell):
+		return false
+	(_world.get_state(cell) as FacingState).turn()
 	return true
 
 

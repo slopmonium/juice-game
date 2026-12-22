@@ -35,9 +35,18 @@ func _ready() -> void:
 	add_child(column)
 	var look := _add_key("Look", inspect_icon, inspect_selected.emit)
 	for item in menu.items:
-		_add_key(item.display_name, item.icon, build_selected.emit.bind(item))
+		_add_key(item.display_name, item.icon, build_selected.emit.bind(item)).price = item.price
 	_add_key("Remove", remove_icon, remove_selected.emit)
 	look.set_pressed_no_signal(true)
+
+
+## Keeps the build keys' price tags up to date with [param wallet].
+func bind_wallet(wallet: Wallet) -> void:
+	var update := func(_delta := 0) -> void:
+		for key in _keys:
+			key.affordable = key.price < 0 or wallet.can_afford(key.price)
+	wallet.changed.connect(update)
+	update.call()
 
 
 ## The key for the tool named [param label] ("Look", "Pipe", ...).

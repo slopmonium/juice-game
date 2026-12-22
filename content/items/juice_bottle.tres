@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemType" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/items/item_type.gd" id="1"]
+[ext_resource type="Script" path="res://src/items/models/bottle_model.gd" id="2"]
+[ext_resource type="Resource" path="res://content/fluids/berry_juice.tres" id="3"]
+[ext_resource type="Material" path="res://content/materials/machine.tres" id="4"]
+
+[sub_resource type="Resource" id="model"]
+script = ExtResource("2")
+material = ExtResource("4")
+fluid_color = Color(0.933333, 0.200000, 0.313725, 1)
+
+[resource]
+script = ExtResource("1")
+id = &"juice_bottle"
+display_name = "Bottle of Berry Juice"
+short_name = "Juice"
+value = 5
+fluid = ExtResource("3")
+model = SubResource("model")

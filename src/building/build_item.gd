@@ -9,3 +9,9 @@ extends Resource
 @export var placement: PlacementRule
 ## Whether dragging lays a straight line of this item (pipes).
 @export var drag_builds_line := false
+## Coins it costs to build one; removing it gives them back.
+@export var price := 0
+## Whether the block runs one way (a belt): it faces the way a line is
+## dragged (or away from the camera when tapped), and tapping one already
+## built with this item turns it a quarter turn instead of building.
+@export var directional := false

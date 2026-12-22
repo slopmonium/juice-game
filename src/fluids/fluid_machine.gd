@@ -36,7 +36,7 @@ func _init(at: Vector3i, block_spec: FluidBlockSpec, id: int) -> void:
 
 ## The vessel an Out port with [param setting] draws from.
 func output_for(setting: int) -> FluidVessel:
-	return outputs[clampi(FluidPorts.output_of(setting), 0, outputs.size() - 1)]
+	return outputs[clampi(Ports.output_of(setting), 0, outputs.size() - 1)]
 
 
 ## Every vessel, the input first, each once.

@@ -195,10 +195,10 @@ func _build_pipe_network(start: Vector3i, shares: Dictionary[Vector3i, float],
 			var machine: FluidMachine = _machines.get(Footprints.base_of(_world, next))
 			if machine:
 				var setting := FluidPorts.setting_at(_world, next, -direction)
-				match FluidPorts.role_of(setting):
-					FluidPorts.Role.OUT:
+				match Ports.role_of(setting):
+					Ports.Role.OUT:
 						network.add_source(machine.output_for(setting))
-					FluidPorts.Role.IN:
+					Ports.Role.IN:
 						network.add_sink(machine.input)
 			elif _conduit_ids.has(next) and not _network_at.has(next) \
 					and _compatible(network, next, shares, fluids):
@@ -219,7 +219,7 @@ func _link_machines(base: Vector3i) -> void:
 		var setting := FluidPorts.setting_of(_world, base, port)
 		var side := Footprints.side_towards(type, port)
 		var other: FluidMachine = _machines.get(Footprints.base_of(_world, base + port))
-		if FluidPorts.role_of(setting) != FluidPorts.Role.OUT or side.is_empty() or other == null:
+		if Ports.role_of(setting) != Ports.Role.OUT or side.is_empty() or other == null:
 			continue
 		if FluidConnections.connects(_world, base + side[0], side[1]):
 			var link := FluidNetwork.new()

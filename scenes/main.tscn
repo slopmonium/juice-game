@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://src/main.gd" id="1_main"]
 [ext_resource type="Resource" path="res://content/block_catalog.tres" id="2_catalog"]
@@ -24,6 +24,11 @@
 [ext_resource type="Script" path="res://src/view/machine_animator.gd" id="19_machines"]
 [ext_resource type="Script" path="res://src/view/block_transitions.gd" id="20_transitions"]
 [ext_resource type="Script" path="res://src/view/sky_backdrop.gd" id="21_backdrop"]
+[ext_resource type="Resource" path="res://content/item_catalog.tres" id="24_items"]
+[ext_resource type="Texture2D" path="res://content/icons/coin.svg" id="25_coin"]
+[ext_resource type="Script" path="res://src/items/item_renderer.gd" id="26_item_view"]
+[ext_resource type="Script" path="res://src/economy/coin_counter.gd" id="27_coins"]
+[ext_resource type="Script" path="res://src/economy/shipping_popups.gd" id="28_popups"]
 
 [sub_resource type="Resource" id="island"]
 script = ExtResource("3_island")
@@ -31,6 +36,9 @@ size = Vector2i(16, 16)
 ground_block = &"grass"
 decoration_block = &"berry_bush"
 decoration_cells = Array[Vector2i]([Vector2i(3, 4), Vector2i(4, 5), Vector2i(11, 3), Vector2i(7, 10), Vector2i(12, 12), Vector2i(2, 12)])
+fixtures = Dictionary[Vector3i, StringName]({
+Vector3i(9, 1, 15): &"dock"
+})
 
 [sub_resource type="Environment" id="environment"]
 background_mode = 3
@@ -45,6 +53,8 @@ tonemap_mode = 0
 script = ExtResource("1_main")
 catalog = ExtResource("2_catalog")
 island = SubResource("island")
+item_catalog = ExtResource("24_items")
+coin_icon = ExtResource("25_coin")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("environment")
@@ -92,6 +102,9 @@ script = ExtResource("10_levels")
 [node name="FluidFlow" type="Node3D" parent="."]
 script = ExtResource("18_flow")
 
+[node name="Items" type="Node3D" parent="."]
+script = ExtResource("26_item_view")
+
 [node name="Machines" type="Node3D" parent="."]
 script = ExtResource("19_machines")
 
@@ -133,6 +146,29 @@ script = ExtResource("13_toolbar")
 menu = ExtResource("15_menu")
 inspect_icon = ExtResource("16_look")
 remove_icon = ExtResource("17_remove")
+
+[node name="ShippingPopups" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("28_popups")
+
+[node name="Coins" type="PanelContainer" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -150.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 72.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("27_coins")
+coin_icon = ExtResource("25_coin")
 
 [node name="PortChips" type="Control" parent="UI"]
 layout_mode = 3

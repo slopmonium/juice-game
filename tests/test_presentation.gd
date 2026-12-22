@@ -16,6 +16,8 @@ func run(check: Callable, tree: SceneTree) -> void:
 	_test_volumes()
 	_test_descriptions()
 	_test_distillery_menu()
+	_test_item_menus()
+	_test_item_chips()
 	_test_port_editing()
 	_test_side_names()
 	_test_flow_runs_away_from_juicers()
@@ -23,6 +25,7 @@ func run(check: Callable, tree: SceneTree) -> void:
 	_test_cell_visibility()
 	await _test_scene_motion()
 	await _test_reduced_motion()
+	await _test_coins_in_scene()
 
 
 func _item(block: StringName) -> BuildItem:
@@ -55,7 +58,7 @@ func _test_descriptions() -> void:
 	builder.build(_item(&"juicer"), Vector3i(0, 1, 0))
 	builder.build(_item(&"pipe"), Vector3i(1, 1, 0))
 	builder.build(_item(&"tank"), Vector3i(3, 1, 0))
-	var describer := BlockDescriber.standard(world, fluids)
+	var describer := BlockDescriber.standard(world, fluids, ItemSystem.new(world, fluids.get_vessel), preload("res://content/item_catalog.tres"))
 	var tank := describer.describe(Vector3i(3, 1, 0))
 	_check.call(tank.title == "Tank" and tank.plain_lines()[0] == "Empty, holds 100 L" and tank.gauges[0].fraction == 0.0 and tank.gauges[0].after_line == 1,
 			"an empty tank's menu says how much it holds, with a gauge")
@@ -75,7 +78,7 @@ func _test_descriptions() -> void:
 	_check.call(pipe.plain_lines()[1].ends_with(" in 1 pipe, holds 100 ml") and not pipe.has_ports
 			and pipe.gauges.size() == 1, "a pipe's menu shows what its run carries, and has no ports: %s" % [pipe.plain_lines()])
 	for face in FluidPorts.ports(world, Vector3i(0, 1, 0)):
-		FluidPorts.set_setting(world, Vector3i(0, 1, 0), face, FluidPorts.Role.OFF)
+		FluidPorts.set_setting(world, Vector3i(0, 1, 0), face, Ports.Role.OFF)
 	for i in 60:
 		fluids.tick()
 	_check.call(describer.describe(Vector3i(0, 1, 0)).plain_lines()[1] == "Waiting: no side is set to Out",
@@ -89,7 +92,7 @@ func _test_distillery_menu() -> void:
 	var builder: BlockBuilder = s[2]
 	var at := Vector3i(6, 1, 0)
 	builder.build(_item(&"distillery"), at)
-	var describer := BlockDescriber.standard(world, fluids)
+	var describer := BlockDescriber.standard(world, fluids, ItemSystem.new(world, fluids.get_vessel), preload("res://content/item_catalog.tres"))
 	fluids.get_machine(at).input.add(preload("res://content/fluids/berry_juice.tres"), 500)
 	fluids.tick()
 	var menu := describer.describe(at + Vector3i.UP)
@@ -108,6 +111,58 @@ func _test_distillery_menu() -> void:
 	fluids.tick()
 	fluids.tick()
 	_check.call(describer.describe(at).plain_lines()[2] == "Waiting for Berry Juice", "an empty distillery says what it waits for")
+
+
+func _test_item_menus() -> void:
+	var s := _setup()
+	var world: VoxelWorld = s[0]
+	var fluids: FluidSystem = s[1]
+	var builder: BlockBuilder = s[2]
+	var items := ItemSystem.new(world, fluids.get_vessel)
+	var describer := BlockDescriber.standard(world, fluids, items, preload("res://content/item_catalog.tres"))
+	var bottler := Vector3i(6, 1, 0)
+	builder.build(_item(&"bottler"), bottler)
+	builder.build(_item(&"dock"), bottler + Vector3i(1, 0, 0))
+	builder.build(_item(&"belt"), bottler + Vector3i(2, 0, 0), Vector3i(1, 0, 0))
+	fluids.get_vessel(bottler).add(preload("res://content/fluids/berry_juice.tres"), 100)
+	fluids.tick()
+	items.tick()
+	var lines := describer.describe(bottler).plain_lines()
+	_check.call(lines.slice(0, 3) == PackedStringArray(["Fills up to 2 bottles/s, 250 ml each", "Working",
+			"Filling a Bottle of Berry Juice"]), "a bottler's menu says how fast it fills and what: %s" % [lines])
+	var menu := describer.describe(bottler)
+	_check.call(menu.gauges.size() == 2 and is_equal_approx(menu.gauges[0].fraction, 0.1),
+			"the bottle it fills has a gauge, above the reservoir's")
+	_check.call(menu.port_summary == "1 in · 1 out" and menu.port_settings == PackedStringArray(["Off", "In", "Out"]),
+			"its ports count collars and hatches alike")
+	for i in 4:
+		fluids.tick()
+		items.tick()
+	lines = describer.describe(bottler).plain_lines()
+	_check.call(lines[1] == "Waiting for fluid" and lines[2] == "Filling a Bottle of Berry Juice",
+			"a bottler that runs dry says so, and keeps its half-filled bottle")
+	lines = describer.describe(bottler + Vector3i(1, 0, 0)).plain_lines()
+	_check.call(lines == PackedStringArray(["Ships what comes in for coins", "Water 1 · Juice 5 · Concentrate 60",
+			"Nothing shipped yet"]), "a dock's menu lists what it pays: %s" % [lines])
+	lines = describer.describe(bottler + Vector3i(2, 0, 0)).plain_lines()
+	_check.call(lines == PackedStringArray(["Carries items the way its arrow points", "Empty",
+			"Tap it with the Belt tool to turn it"]) and not describer.describe(bottler + Vector3i(2, 0, 0)).has_ports,
+			"a belt's menu says how it carries and turns: %s" % [lines])
+
+
+func _test_item_chips() -> void:
+	var chip := PortChip.new(Vector3i.ZERO, Vector3i(0, 0, 1), "Items")
+	chip.show_setting(Ports.Role.OUT, "Out", Color.TRANSPARENT)
+	_check.call(chip.label == "Items Out", "a hatch's chip says it sends items")
+	var off_width := 0.0
+	chip.show_setting(Ports.Role.OFF, "Off", Color.TRANSPARENT)
+	off_width = chip.custom_minimum_size.x
+	var plain := PortChip.new(Vector3i.ZERO, Vector3i(0, 0, 1))
+	plain.show_setting(Ports.Role.OFF, "Off", Color.TRANSPARENT)
+	_check.call(chip.label == "Off" and off_width > plain.custom_minimum_size.x,
+			"an Off hatch's chip still shows its square")
+	chip.free()
+	plain.free()
 
 
 func _test_port_editing() -> void:
@@ -273,5 +328,38 @@ func _test_reduced_motion() -> void:
 	await _tree.process_frame
 	_check.call(is_equal_approx((highlighter.get_child(0) as Node3D).position.x, 5.5),
 			"with reduced motion the preview box jumps")
+	main.queue_free()
+	await _tree.process_frame
+
+
+func _test_coins_in_scene() -> void:
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	main.motion.reduced = true
+	_tree.root.add_child(main)
+	await _tree.process_frame
+	var wallet: Wallet = main.wallet
+	var tray: ToolTray = main.get_node("UI/Toolbar")
+	var coins: CoinCounter = main.get_node("UI/Coins")
+	var purchases: Purchases = main.get_node("ToolController").context.purchases
+	_check.call(wallet.coins == 150 and coins.get_shown() == 150, "the game starts with 150 coins on show")
+	_check.call(tray.get_key("Bottler").price == 50 and tray.get_key("Look").price < 0,
+			"build keys wear their price")
+	_check.call(tray.get_key("Bottler").affordable and tray.get_key("Distillery").affordable,
+			"every key the coins cover can be afforded")
+	purchases.build(_item(&"bottler"), Vector3i(8, 1, 10))
+	purchases.build(_item(&"juicer"), Vector3i(7, 1, 10))
+	await _tree.process_frame
+	_check.call(wallet.coins == 75 and coins.get_shown() == 75, "building takes coins off the counter")
+	_check.call(not tray.get_key("Distillery").affordable and tray.get_key("Bottler").affordable,
+			"a key the coins no longer cover is marked")
+	purchases.build(_item(&"belt"), Vector3i(8, 1, 11), Vector3i(0, 0, 1))
+	var items: ItemSystem = main.items
+	main.fluids.get_vessel(Vector3i(8, 1, 10)).add(preload("res://content/fluids/berry_juice.tres"), 250)
+	main.get_node("SimulationClock").advance(12)
+	var lane := items.get_lane(Vector3i(8, 1, 11))
+	var view: ItemRenderer = main.get_node("Items")
+	var drawn: Variant = view.get_drawn_position(lane.items[0]) if not lane.items.is_empty() else null
+	_check.call(drawn != null and (drawn as Vector3).distance_to(Vector3(8.5, 1.16, 11.5)) < 0.6,
+			"a bottle on a belt is drawn on top of it")
 	main.queue_free()
 	await _tree.process_frame

@@ -106,8 +106,6 @@
 		"MeshTexture",
 		"MissingNode",
 		"MissingResource",
-		"MultiMesh",
-		"MultiMeshInstance3D",
 		"MultiplayerSpawner",
 		"MultiplayerSynchronizer",
 		"NavigationAgent2D",

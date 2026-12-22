@@ -22,7 +22,7 @@ func describe(cell: Vector3i, type: BlockType, description: BlockDescription) ->
 	description.add_line(["Makes ", VolumeFormat.text(per_second) + "/s", " of " + process.fluid.display_name])
 	if _fluids.is_working(cell):
 		description.add_line(["", "Working", ""])
-	elif FluidPorts.count(_world, cell, FluidPorts.Role.OUT) == 0:
+	elif FluidPorts.count(_world, cell, Ports.Role.OUT) == 0:
 		description.add_line(["Waiting: no side is set to ", "Out", ""])
 	else:
 		description.add_line(["Waiting: ", "full", ", nothing is taking it"])

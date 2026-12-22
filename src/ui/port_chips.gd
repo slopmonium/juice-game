@@ -1,7 +1,7 @@
 class_name PortChips
 extends Control
 ## While a machine's ports are being set, a chip floats beside each side that
-## can have a port, joined to it by a leader line (dashed for sides facing
+## that has a port (a fluid collar or an item hatch), joined to it by a leader line (dashed for sides facing
 ## away). Chips follow the camera every frame and are named from the
 ## player's point of view. Tapping a chip switches that side.
 
@@ -40,14 +40,15 @@ func _rebuild() -> void:
 		return
 	var base := _editing.get_cell()
 	var type := _world.get_block_type(base)
-	for port in FluidPorts.ports(_world, base):
+	for port in Ports.ports(_world, base):
 		var side := Footprints.side_towards(type, port)
+		var layout := Ports.layout_of(type, port)
 		if side.is_empty():
 			continue
-		var chip := PortChip.new(base + side[0], side[1])
+		var chip := PortChip.new(base + side[0], side[1], layout.get_kind_label())
 		chip.pressed.connect(func() -> void:
-			_show_setting(chip, type, FluidPorts.cycle(_world, base, port)))
-		_show_setting(chip, type, FluidPorts.setting_of(_world, base, port))
+			_show_setting(chip, layout, Ports.cycle(_world, base, port)))
+		_show_setting(chip, layout, Ports.setting_of(_world, base, port))
 		add_child(chip)
 		_chips.append(chip)
 	if _chips.is_empty():
@@ -56,10 +57,8 @@ func _rebuild() -> void:
 	_place()
 
 
-func _show_setting(chip: PortChip, type: BlockType, setting: int) -> void:
-	var fluid := FluidPorts.output_fluid(type.fluid, setting)
-	chip.show_setting(FluidPorts.role_of(setting), FluidPorts.setting_name(type.fluid, setting),
-			fluid.color if fluid else Color.TRANSPARENT)
+func _show_setting(chip: PortChip, layout: PortLayout, setting: int) -> void:
+	chip.show_setting(Ports.role_of(setting), layout.get_setting_name(setting), layout.get_setting_color(setting))
 
 
 func _process(_delta: float) -> void:
@@ -69,7 +68,7 @@ func _process(_delta: float) -> void:
 
 ## Puts each chip beside its side as the camera now sees it.
 func _place() -> void:
-	if FluidPorts.ports(_world, _editing.get_cell()).is_empty():
+	if Ports.ports(_world, _editing.get_cell()).is_empty():
 		_editing.close()
 		return
 	_anchors.clear()

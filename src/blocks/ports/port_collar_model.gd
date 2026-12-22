@@ -36,11 +36,11 @@ func build(context: BlockMeshContext) -> void:
 			continue
 		var setting := FluidPorts.setting_of(context.world, context.position, port)
 		var band := FluidPorts.output_fluid(type.fluid, setting)
-		_add_port(surface, context.origin + Vector3(side[0]), Vector3(side[1]), FluidPorts.role_of(setting),
+		_add_port(surface, context.origin + Vector3(side[0]), Vector3(side[1]), Ports.role_of(setting),
 				band.color if band else Color.TRANSPARENT)
 
 
-func _add_port(s: MeshSurfaceBuffer, origin: Vector3, d: Vector3, role: FluidPorts.Role, band: Color) -> void:
+func _add_port(s: MeshSurfaceBuffer, origin: Vector3, d: Vector3, role: Ports.Role, band: Color) -> void:
 	var center := origin + _CENTER
 	var end := center + d * 0.5
 	var start := center + d * (body_reach if d.y == 0.0 else body_top - 0.5)
@@ -51,11 +51,11 @@ func _add_port(s: MeshSurfaceBuffer, origin: Vector3, d: Vector3, role: FluidPor
 		lo.y = origin.y + bracket_bottom
 		hi.y = center.y - 0.05
 		MeshShapes.add_rounded_box(s, lo.min(hi), lo.max(hi), 0.03, bracket_color)
-	if role == FluidPorts.Role.OFF:
+	if role == Ports.Role.OFF:
 		MeshShapes.add_cylinder(s, start - d * 0.02, end - d * 0.03, 0.07, Palette.PORT_OFF.darkened(0.2), 12)
 		MeshShapes.add_cylinder(s, end - d * 0.035, end, 0.12, Palette.PORT_OFF, 20)
 		return
-	var color := Palette.PORT_IN if role == FluidPorts.Role.IN else Palette.PORT_OUT
+	var color := Palette.PORT_IN if role == Ports.Role.IN else Palette.PORT_OUT
 	MeshShapes.add_cylinder(s, start - d * 0.02, end - d * collar_depth, 0.11, color.darkened(0.25), 16)
 	MeshShapes.add_cylinder(s, end - d * collar_depth, end, collar_radius, color, 24)
 	MeshShapes.add_cylinder(s, end - d * 0.005, end + d * 0.002, collar_radius * 0.65, color.darkened(0.45), 20)

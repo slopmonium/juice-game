@@ -28,6 +28,9 @@ extends Resource
 ## How the block takes part in fluid networks (pipes, tanks, producers);
 ## empty for blocks that have nothing to do with fluids.
 @export var fluid: FluidBlockSpec
+## How the block takes part in moving items (belts, bottlers, docks); empty
+## for blocks that have nothing to do with items.
+@export var items: ItemBlockSpec
 
 ## A part that slides along a track while the block works (a juicer's press).
 @export var moving_part: MovingPart
@@ -37,6 +40,15 @@ extends Resource
 ## What a removed block turns into (e.g. a juicer gives its bush back);
 ## empty for air.
 @export var removes_to: StringName
+
+
+## Every kind of port the block has: its fluid ports, then its item ports.
+func get_port_layouts() -> Array[PortLayout]:
+	var result: Array[PortLayout] = []
+	for layout: PortLayout in [fluid, items]:
+		if layout and not layout.ports.is_empty():
+			result.append(layout)
+	return result
 
 
 ## Returns fresh state for a newly placed block, or null if it has none.

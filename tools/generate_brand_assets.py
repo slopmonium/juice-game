@@ -23,7 +23,8 @@ BRAND = os.path.join(ROOT, "content", "brand")
 ICONS = os.path.join(ROOT, "content", "icons")
 C = dict(ink="#2B2D42", paper="#FFFFFF", cream="#FFFAF0", sky_light="#BFE4FF", juice="#EE3350",
          juice_deep="#A81D36", yellow="#FFC928", yellow_deep="#E39A0C", blue="#3D8BE8",
-         blue_deep="#1F5CB5", danger_soft="#FFB4A8", concentrate="#8E3FB8", water="#9FE3FF")
+         blue_deep="#1F5CB5", danger_soft="#FFB4A8", concentrate="#8E3FB8", water="#9FE3FF",
+         clay="#C98B52", clay_deep="#9A6236", port_out="#FF8A1F")
 
 
 def svg(w, h, body, title):
@@ -35,6 +36,18 @@ def drop(x, y, scale, angle, s, fill=C["juice"]):
     d = "M0,-9 C3,-4 7,0 7,4 A7,7 0 0 1 -7,4 C-7,0 -3,-4 0,-9 Z"
     return (f'<path d="{d}" transform="translate({x},{y}) rotate({angle}) scale({scale})" fill="{fill}" '
             f'stroke="{C["ink"]}" stroke-width="{s / scale:g}" stroke-linejoin="round"/>')
+
+
+def bottle(x, y, scale, s, fill=C["juice"]):
+    """A bottle 12 wide and 26 tall at scale 1, its foot's middle at (x, y)."""
+    o = f'stroke="{C["ink"]}" stroke-width="{s / scale:g}" stroke-linejoin="round"'
+    return (f'<g transform="translate({x},{y}) scale({scale})">'
+            f'<rect x="-2.6" y="-26" width="5.2" height="5" rx="1.5" fill="{C["yellow"]}" {o}/>'
+            f'<path d="M-2.4,-21 L2.4,-21 L2.4,-17 C6,-15.5 6,-13 6,-11 L6,-2 A2,2 0 0 1 4,0 L-4,0 A2,2 0 0 1 -6,-2 '
+            f'L-6,-11 C-6,-13 -6,-15.5 -2.4,-17 Z" fill="{fill}" {o}/>'
+            f'<rect x="-6" y="-9" width="12" height="4" fill="{C["paper"]}"/>'
+            f'<path d="M-2.4,-21 L2.4,-21 L2.4,-17 C6,-15.5 6,-13 6,-11 L6,-2 A2,2 0 0 1 4,0 L-4,0 A2,2 0 0 1 -6,-2 '
+            f'L-6,-11 C-6,-13 -6,-15.5 -2.4,-17 Z" fill="none" {o}/></g>')
 
 
 def mark(s=6, uid="m"):
@@ -135,6 +148,38 @@ icons = {
                    f'<path d="M15,9.5 A9,6 0 0 1 33,9.5 Z" fill="{C["yellow"]}" {o}/>'
                    f'<rect x="9.5" y="39.5" width="29" height="6" rx="3" fill="{C["yellow_deep"]}" {o}/>'
                    + drop(5.5, 30, 0.55, 0, S, C["concentrate"]) + drop(42.5, 30, 0.55, 0, S, C["water"])),
+    "bottler": (f'<defs><clipPath id="bb"><rect x="11" y="3" width="26" height="14" rx="5"/></clipPath></defs>'
+                f'<rect x="11" y="3" width="26" height="14" rx="5" fill="{C["sky_light"]}"/>'
+                f'<rect x="11" y="10" width="26" height="7" fill="{C["juice"]}" clip-path="url(#bb)"/>'
+                f'<rect x="11" y="3" width="26" height="14" rx="5" fill="none" {o}/>'
+                f'<rect x="7" y="15.5" width="34" height="6" rx="3" fill="{C["yellow_deep"]}" {o}/>'
+                f'<rect x="8" y="20.5" width="6" height="19" rx="2" fill="{C["yellow"]}" {o}/>'
+                f'<rect x="34" y="20.5" width="6" height="19" rx="2" fill="{C["yellow"]}" {o}/>'
+                + bottle(24, 40, 0.62, S) +
+                f'<rect x="5.5" y="39" width="37" height="6" rx="3" fill="{C["yellow_deep"]}" {o}/>'),
+    "belt": (f'<rect x="4" y="28" width="40" height="11" rx="5.5" fill="{C["ink"]}"/>'
+             f'<path d="M13,31.5 L17,33.5 L13,35.5 M22,31.5 L26,33.5 L22,35.5 M31,31.5 L35,33.5 L31,35.5" '
+             f'fill="none" stroke="{C["cream"]}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+             f'<rect x="3" y="36.5" width="42" height="6" rx="3" fill="{C["yellow"]}" {o}/>'
+             f'<rect x="8" y="42" width="5" height="4" rx="1" fill="{C["yellow_deep"]}" {o}/>'
+             f'<rect x="35" y="42" width="5" height="4" rx="1" fill="{C["yellow_deep"]}" {o}/>'
+             + bottle(17, 30, 0.62, S, C["juice"]) + bottle(31, 30, 0.62, S, C["water"])),
+    "dock": (f'<line x1="36" y1="21" x2="36" y2="4" stroke="{C["ink"]}" stroke-width="5.5" stroke-linecap="round"/>'
+             f'<line x1="36" y1="21" x2="36" y2="4" stroke="{C["cream"]}" stroke-width="2.5" stroke-linecap="round"/>'
+             f'<path d="M34.5,5 L22,9.5 L34.5,13.5 Z" fill="{C["juice"]}" {o}/>'
+             f'<rect x="8" y="20" width="32" height="20" rx="4" fill="{C["clay"]}" {o}/>'
+             f'<line x1="9.5" y1="27" x2="38.5" y2="27" stroke="{C["clay_deep"]}" stroke-width="2"/>'
+             f'<line x1="9.5" y1="33" x2="38.5" y2="33" stroke="{C["clay_deep"]}" stroke-width="2"/>'
+             f'<rect x="8" y="20" width="32" height="20" rx="4" fill="none" {o}/>'
+             f'<rect x="6" y="17.5" width="36" height="5.5" rx="2.75" fill="{C["yellow"]}" {o}/>'
+             f'<rect x="10" y="22" width="5" height="18" rx="1.5" fill="{C["yellow"]}" {o}/>'
+             f'<rect x="33" y="22" width="5" height="18" rx="1.5" fill="{C["yellow"]}" {o}/>'
+             f'<rect x="4" y="39" width="40" height="6" rx="3" fill="{C["clay_deep"]}" {o}/>'),
+    "coin": (f'<circle cx="24" cy="24" r="19" fill="{C["yellow"]}" {o}/>'
+             f'<circle cx="24" cy="24" r="13.5" fill="none" stroke="{C["yellow_deep"]}" stroke-width="3"/>'
+             f'<path d="M24,13 C26.5,17 30,20.5 30,24.5 A6,6 0 0 1 18,24.5 C18,20.5 21.5,17 24,13 Z" '
+             f'fill="{C["yellow_deep"]}"/>'
+             f'<circle cx="21.5" cy="25" r="1.8" fill="{C["yellow"]}"/>'),
     "remove": (f'<circle cx="24" cy="24" r="17" fill="{C["danger_soft"]}" {o}/>'
                f'<path d="M17,17 L31,31 M31,17 L17,31" stroke="{C["ink"]}" stroke-width="4.5" stroke-linecap="round"/>'),
 }

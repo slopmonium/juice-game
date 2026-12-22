@@ -1,8 +1,9 @@
 class_name FluidBlockSpec
-extends Resource
+extends PortLayout
 ## How a block type takes part in fluid networks. Conduits (pipes) join
 ## every neighbouring conduit and pass fluid along; machines keep their own
-## fluid and connect only through their ports (see [FluidPorts]).
+## fluid and connect only through their ports (see [FluidPorts]); its
+## [member PortLayout.ports] are the machine's fluid ports.
 
 ## Fluid the block holds when full, in millilitres (each of a machine's
 ## vessels holds this much).
@@ -15,10 +16,6 @@ extends Resource
 ## Whether the block is a conduit: it opens on every side and its fluid
 ## belongs to the pipe network it is part of.
 @export var conduit := false
-## The machine's ports, each named by the cell just outside it (as an
-## offset from the base cell; for a one-cell machine, the side's direction),
-## with the setting it starts with (see [FluidPorts]).
-@export var ports: Dictionary[Vector3i, int] = {}
 ## The most a port moves each tick, in millilitres.
 @export var port_rate_ml_per_tick := 50
 
@@ -47,6 +44,22 @@ func get_outputs() -> Array[FluidType]:
 ## sends what it holds).
 func get_output_count() -> int:
 	return maxi(1, get_outputs().size())
+
+
+func get_setting_count() -> int:
+	return Ports.Role.OUT + get_output_count()
+
+
+## "Off", "In", "Out", or the fluid an Out sends on a machine that makes
+## several ("Concentrate").
+func get_setting_name(setting: int) -> String:
+	var fluid := FluidPorts.output_fluid(self, setting)
+	return fluid.get_short_name() if fluid else super(setting)
+
+
+func get_setting_color(setting: int) -> Color:
+	var fluid := FluidPorts.output_fluid(self, setting)
+	return fluid.color if fluid else Color.TRANSPARENT
 
 
 func shows_flow() -> bool:

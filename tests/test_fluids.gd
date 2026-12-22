@@ -91,16 +91,16 @@ func _test_port_defaults_and_cycling() -> void:
 	var juicer := Vector3i(0, 1, 0)
 	var tank := Vector3i(3, 1, 0)
 	_check.call(FluidPorts.ports(world, juicer).size() == 4, "a juicer has a port on each of its four sides")
-	_check.call(FluidPorts.count(world, juicer, FluidPorts.Role.OUT) == 4, "a new juicer's ports are outs")
-	_check.call(FluidPorts.ports(world, tank).size() == 5 and FluidPorts.count(world, tank, FluidPorts.Role.IN) == 5,
+	_check.call(FluidPorts.count(world, juicer, Ports.Role.OUT) == 4, "a new juicer's ports are outs")
+	_check.call(FluidPorts.ports(world, tank).size() == 5 and FluidPorts.count(world, tank, Ports.Role.IN) == 5,
 			"a new tank has five ins: its sides and top")
-	_check.call(FluidPorts.role_at(world, tank, Vector3i.DOWN) == FluidPorts.Role.OFF, "a tank has no port underneath")
-	_check.call(FluidPorts.cycle(world, tank, EAST) == FluidPorts.Role.OUT, "an in switches to out")
-	_check.call(FluidPorts.cycle(world, tank, EAST) == FluidPorts.Role.OFF, "an out switches off")
-	_check.call(FluidPorts.cycle(world, tank, EAST) == FluidPorts.Role.IN, "an off port switches to in")
+	_check.call(FluidPorts.role_at(world, tank, Vector3i.DOWN) == Ports.Role.OFF, "a tank has no port underneath")
+	_check.call(FluidPorts.cycle(world, tank, EAST) == Ports.Role.OUT, "an in switches to out")
+	_check.call(FluidPorts.cycle(world, tank, EAST) == Ports.Role.OFF, "an out switches off")
+	_check.call(FluidPorts.cycle(world, tank, EAST) == Ports.Role.IN, "an off port switches to in")
 	var changed := [0]
 	world.block_changed.connect(func(at: Vector3i) -> void: changed[0] += int(at == tank))
-	FluidPorts.set_setting(world, tank, WEST, FluidPorts.Role.OUT)
+	FluidPorts.set_setting(world, tank, WEST, Ports.Role.OUT)
 	_check.call(changed[0] == 1, "switching a port re-draws the machine")
 	_check.call(FluidPorts.ports(world, Vector3i(5, 0, 0)).is_empty(), "grass has no ports")
 
@@ -115,11 +115,11 @@ func _test_pipes_connect_only_to_ports() -> void:
 	builder.build(_item(&"pipe"), tank + Vector3i(-2, 0, 0))
 	_check.call(FluidConnections.connects(world, tank + WEST, EAST), "a pipe joins a tank's in port")
 	_check.call(FluidConnections.connects(world, tank + WEST, WEST), "pipes join each other")
-	FluidPorts.set_setting(world, tank, WEST, FluidPorts.Role.OFF)
+	FluidPorts.set_setting(world, tank, WEST, Ports.Role.OFF)
 	_check.call(not FluidConnections.connects(world, tank + WEST, EAST), "a pipe doesn't join a side that is off")
 	world.set_block_named(Vector3i(5, 1, 1), &"tank")
 	_check.call(not FluidConnections.connects(world, tank, Vector3i(0, 0, 1)), "two ins side by side don't connect")
-	FluidPorts.set_setting(world, tank, Vector3i(0, 0, 1), FluidPorts.Role.OUT)
+	FluidPorts.set_setting(world, tank, Vector3i(0, 0, 1), Ports.Role.OUT)
 	_check.call(FluidConnections.connects(world, tank, Vector3i(0, 0, 1)), "an out touching an in connects")
 
 
@@ -164,12 +164,12 @@ func _test_closing_a_port_stops_the_flow() -> void:
 	builder.build(_item(&"juicer"), Vector3i(0, 1, 0))
 	builder.build(_item(&"pipe"), Vector3i(1, 1, 0))
 	builder.build(_item(&"tank"), Vector3i(2, 1, 0))
-	FluidPorts.set_setting(world, Vector3i(2, 1, 0), WEST, FluidPorts.Role.OFF)
+	FluidPorts.set_setting(world, Vector3i(2, 1, 0), WEST, Ports.Role.OFF)
 	_ticks(fluids, 300)
 	_check.call(fluids.get_vessel(Vector3i(2, 1, 0)).amount_ml == 0, "a tank whose side is off takes nothing")
 	_check.call(fluids.get_vessel(Vector3i(0, 1, 0)).amount_ml == 100 and fluids.get_network(Vector3i(1, 1, 0)).amount_ml == 100,
 			"the juicer and the pipe fill up and stop")
-	FluidPorts.set_setting(world, Vector3i(2, 1, 0), WEST, FluidPorts.Role.IN)
+	FluidPorts.set_setting(world, Vector3i(2, 1, 0), WEST, Ports.Role.IN)
 	_ticks(fluids, 2)
 	_check.call(fluids.get_vessel(Vector3i(2, 1, 0)).amount_ml > 0, "opening the port lets the juice in")
 
@@ -211,7 +211,7 @@ func _test_tank_passes_juice_on() -> void:
 	builder.build(_item(&"tank"), Vector3i(1, 1, 0))
 	builder.build(_item(&"pipe"), Vector3i(2, 1, 0))
 	builder.build(_item(&"tank"), Vector3i(3, 1, 0))
-	FluidPorts.set_setting(world, Vector3i(1, 1, 0), EAST, FluidPorts.Role.OUT)
+	FluidPorts.set_setting(world, Vector3i(1, 1, 0), EAST, Ports.Role.OUT)
 	_ticks(fluids, 500)
 	_check.call(fluids.get_vessel(Vector3i(3, 1, 0)).amount_ml > 900, "a tank with an out passes juice on to the next tank")
 	_check.call(_total(fluids) == 1000, "nothing is lost on the way (%d ml)" % _total(fluids))
@@ -225,7 +225,7 @@ func _test_ports_limit_the_rate() -> void:
 	builder.build(_item(&"tank"), Vector3i(1, 1, 0))
 	builder.build(_item(&"pipe"), Vector3i(2, 1, 0))
 	builder.build(_item(&"tank"), Vector3i(3, 1, 0))
-	FluidPorts.set_setting(world, Vector3i(1, 1, 0), EAST, FluidPorts.Role.OUT)
+	FluidPorts.set_setting(world, Vector3i(1, 1, 0), EAST, Ports.Role.OUT)
 	fluids.get_vessel(Vector3i(1, 1, 0)).add(JUICE, 10000)
 	_ticks(fluids, 3)
 	_check.call(fluids.get_vessel(Vector3i(3, 1, 0)).amount_ml == 100,
@@ -292,19 +292,19 @@ func _test_distillery_ports() -> void:
 	var at: Vector3i = s[3]
 	var spec := world.get_block_type(at).fluid
 	_check.call(FluidPorts.ports(world, at).size() == 5, "a distillery has ports on its four lower sides and its top")
-	_check.call(FluidPorts.role_at(world, at, NORTH) == FluidPorts.Role.IN
-			and FluidPorts.setting_name(spec, FluidPorts.setting_of(world, at, WEST)) == "Concentrate"
-			and FluidPorts.setting_name(spec, FluidPorts.setting_of(world, at, EAST)) == "Water"
-			and FluidPorts.role_at(world, at, SOUTH) == FluidPorts.Role.OFF,
+	_check.call(FluidPorts.role_at(world, at, NORTH) == Ports.Role.IN
+			and spec.get_setting_name(FluidPorts.setting_of(world, at, WEST)) == "Concentrate"
+			and spec.get_setting_name(FluidPorts.setting_of(world, at, EAST)) == "Water"
+			and FluidPorts.role_at(world, at, SOUTH) == Ports.Role.OFF,
 			"a new distillery takes juice at the back and sends concentrate left and water right")
-	_check.call(FluidPorts.role_at(world, at + Vector3i.UP, Vector3i.UP) == FluidPorts.Role.OFF
+	_check.call(FluidPorts.role_at(world, at + Vector3i.UP, Vector3i.UP) == Ports.Role.OFF
 			and FluidPorts.ports(world, at).has(TOWER_TOP), "its top port sits on top of the tower")
 	var names := []
-	for setting in FluidPorts.setting_count(spec):
-		names.append(FluidPorts.setting_name(spec, setting))
+	for setting in spec.get_setting_count():
+		names.append(spec.get_setting_name(setting))
 	_check.call(names == ["Off", "In", "Concentrate", "Water"], "its sides cycle Off, In, Concentrate, Water: %s" % [names])
-	_check.call(FluidPorts.cycle(world, at, EAST) == FluidPorts.Role.OFF, "Water switches round to Off")
-	_check.call(FluidPorts.role_at(world, at + Vector3i.UP, EAST) == FluidPorts.Role.OFF
+	_check.call(FluidPorts.cycle(world, at, EAST) == Ports.Role.OFF, "Water switches round to Off")
+	_check.call(FluidPorts.role_at(world, at + Vector3i.UP, EAST) == Ports.Role.OFF
 			and not FluidConnections.connects(world, at, Vector3i.UP), "its upper sides have no ports, and its own cells don't join")
 
 
@@ -350,7 +350,7 @@ func _test_distillery_sends_each_product_its_own_way() -> void:
 	_check.call(left.amount_ml + fluids.get_network(at + WEST).amount_ml == 100
 			and right.amount_ml + fluids.get_network(at + EAST).amount_ml == 900,
 			"a litre of juice makes 100 ml of concentrate and 900 ml of water")
-	FluidPorts.set_setting(world, at, WEST, FluidPorts.Role.OUT + 1)
+	FluidPorts.set_setting(world, at, WEST, Ports.Role.OUT + 1)
 	fluids.get_machine(at).input.add(JUICE, 100)
 	_ticks(fluids, 30)
 	_check.call(fluids.get_network(at + WEST).fluid == CONCENTRATE or left.fluid == CONCENTRATE,
@@ -369,7 +369,7 @@ func _test_distillery_waits_when_full() -> void:
 	_ticks(fluids, 3)
 	_check.call(not fluids.is_working(at) and machine.input.amount_ml == 500,
 			"a distillery whose water is full waits, keeping its juice")
-	FluidPorts.set_setting(world, at, EAST, FluidPorts.Role.OFF)
+	FluidPorts.set_setting(world, at, EAST, Ports.Role.OFF)
 	_check.call(machine.outputs[1].amount_ml == 995, "switching ports keeps what it holds")
 
 
@@ -379,7 +379,7 @@ func _test_distillery_top_port() -> void:
 	var fluids: FluidSystem = s[1]
 	var builder: BlockBuilder = s[2]
 	var at: Vector3i = s[3]
-	FluidPorts.set_setting(world, at, TOWER_TOP, FluidPorts.Role.OUT + 1)
+	FluidPorts.set_setting(world, at, TOWER_TOP, Ports.Role.OUT + 1)
 	builder.build(_item(&"pipe"), at + TOWER_TOP)
 	builder.build(_item(&"pipe"), at + TOWER_TOP + EAST)
 	builder.build(_item(&"tank"), at + TOWER_TOP + EAST * 2)

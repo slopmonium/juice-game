@@ -26,11 +26,11 @@ static func connects(world: VoxelWorld, position: Vector3i, direction: Vector3i)
 	var leaving := FluidPorts.role_at(world, position, direction)
 	var arriving := FluidPorts.role_at(world, position + direction, -direction)
 	if here.conduit:
-		return arriving != FluidPorts.Role.OFF
+		return arriving != Ports.Role.OFF
 	if there.conduit:
-		return leaving != FluidPorts.Role.OFF
-	return (leaving == FluidPorts.Role.OUT and arriving == FluidPorts.Role.IN) \
-			or (leaving == FluidPorts.Role.IN and arriving == FluidPorts.Role.OUT)
+		return leaving != Ports.Role.OFF
+	return (leaving == Ports.Role.OUT and arriving == Ports.Role.IN) \
+			or (leaving == Ports.Role.IN and arriving == Ports.Role.OUT)
 
 
 ## The directions a pipe-like block at [param position] runs in: towards each

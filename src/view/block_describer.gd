@@ -12,11 +12,14 @@ func _init(world: VoxelWorld, sections: Array[MenuSection]) -> void:
 	_sections = sections
 
 
-## The menu sections for a game with fluids: what a machine makes or splits,
-## what it holds, what a pipe carries, then its ports.
-static func standard(world: VoxelWorld, fluids: FluidSystem) -> BlockDescriber:
+## The menu sections for a game with fluids and items: what a machine
+## makes, splits or bottles, what a dock ships, what it holds, what a pipe or
+## belt carries, then its ports.
+static func standard(world: VoxelWorld, fluids: FluidSystem, items: ItemSystem,
+		catalog: ItemCatalog) -> BlockDescriber:
 	return BlockDescriber.new(world, [ProductionSection.new(world, fluids), SplitSection.new(fluids),
-			ContentsSection.new(fluids), PipeSection.new(fluids), PortsSection.new(world)])
+			BottleSection.new(items), ShipSection.new(items, catalog), ContentsSection.new(fluids),
+			PipeSection.new(fluids), BeltSection.new(items), PortsSection.new(world)])
 
 
 ## What to say about the block filling [param cell] (any cell of a big

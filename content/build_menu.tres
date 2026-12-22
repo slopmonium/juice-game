@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BuildMenu" load_steps=14 format=3]
+[gd_resource type="Resource" script_class="BuildMenu" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://src/building/build_menu.gd" id="1"]
 [ext_resource type="Script" path="res://src/building/build_item.gd" id="2"]
@@ -8,6 +8,9 @@
 [ext_resource type="Texture2D" path="res://content/icons/pipe.svg" id="6"]
 [ext_resource type="Texture2D" path="res://content/icons/tank.svg" id="7"]
 [ext_resource type="Texture2D" path="res://content/icons/distillery.svg" id="8"]
+[ext_resource type="Texture2D" path="res://content/icons/bottler.svg" id="9"]
+[ext_resource type="Texture2D" path="res://content/icons/belt.svg" id="10"]
+[ext_resource type="Texture2D" path="res://content/icons/dock.svg" id="11"]
 
 [sub_resource type="Resource" id="on_bush"]
 script = ExtResource("4")
@@ -21,6 +24,7 @@ script = ExtResource("2")
 display_name = "Juicer"
 icon = ExtResource("5")
 block = &"juicer"
+price = 25
 placement = SubResource("on_bush")
 
 [sub_resource type="Resource" id="pipe"]
@@ -28,6 +32,7 @@ script = ExtResource("2")
 display_name = "Pipe"
 icon = ExtResource("6")
 block = &"pipe"
+price = 1
 placement = SubResource("next_to_face")
 drag_builds_line = true
 
@@ -36,6 +41,7 @@ script = ExtResource("2")
 display_name = "Tank"
 icon = ExtResource("7")
 block = &"tank"
+price = 20
 placement = SubResource("next_to_face")
 
 [sub_resource type="Resource" id="distillery"]
@@ -43,8 +49,35 @@ script = ExtResource("2")
 display_name = "Distillery"
 icon = ExtResource("8")
 block = &"distillery"
+price = 120
+placement = SubResource("next_to_face")
+
+[sub_resource type="Resource" id="bottler"]
+script = ExtResource("2")
+display_name = "Bottler"
+icon = ExtResource("9")
+block = &"bottler"
+price = 50
+placement = SubResource("next_to_face")
+
+[sub_resource type="Resource" id="belt"]
+script = ExtResource("2")
+display_name = "Belt"
+icon = ExtResource("10")
+block = &"belt"
+price = 1
+placement = SubResource("next_to_face")
+drag_builds_line = true
+directional = true
+
+[sub_resource type="Resource" id="dock"]
+script = ExtResource("2")
+display_name = "Dock"
+icon = ExtResource("11")
+block = &"dock"
+price = 30
 placement = SubResource("next_to_face")
 
 [resource]
 script = ExtResource("1")
-items = Array[ExtResource("2")]([SubResource("juicer"), SubResource("pipe"), SubResource("tank"), SubResource("distillery")])
+items = Array[ExtResource("2")]([SubResource("juicer"), SubResource("pipe"), SubResource("tank"), SubResource("distillery"), SubResource("bottler"), SubResource("belt"), SubResource("dock")])

@@ -13,7 +13,7 @@
 [ext_resource type="Material" path="res://content/materials/foliage.tres" id="9"]
 [ext_resource type="Material" path="res://content/materials/berry.tres" id="10"]
 [ext_resource type="Material" path="res://content/materials/machine.tres" id="11"]
-[ext_resource type="Script" path="res://src/fluids/fluid_port_state.gd" id="14"]
+[ext_resource type="Script" path="res://src/ports/port_state.gd" id="14"]
 [ext_resource type="Script" path="res://src/blocks/ports/port_collar_model.gd" id="15"]
 [ext_resource type="Script" path="res://src/fluids/processes/produce_process.gd" id="16"]
 

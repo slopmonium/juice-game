@@ -32,6 +32,12 @@ func _process(delta: float) -> void:
 		_accumulator = 0.0
 
 
+## How far real time is between the last tick and the next, 0 to 1, so views
+## can draw moving things between their tick positions.
+func get_tick_fraction() -> float:
+	return clampf(_accumulator / SECONDS_PER_TICK, 0.0, 1.0)
+
+
 ## Runs [param count] ticks immediately (for tests and tools).
 func advance(count: int) -> void:
 	for i in count:

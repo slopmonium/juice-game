@@ -32,7 +32,7 @@ static func distances(world: VoxelWorld, fluids: FluidSystem) -> Dictionary[Vect
 ## Whether a machine's out port opens onto the pipe at [param position].
 static func _is_fed(world: VoxelWorld, position: Vector3i) -> bool:
 	for direction in BlockFace.DIRECTIONS:
-		if FluidPorts.role_at(world, position + direction, -direction) == FluidPorts.Role.OUT \
+		if FluidPorts.role_at(world, position + direction, -direction) == Ports.Role.OUT \
 				and FluidConnections.connects(world, position, direction):
 			return true
 	return false

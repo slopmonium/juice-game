@@ -1,6 +1,7 @@
 class_name RemoveTool
 extends WorldTool
-## Tap a built block to remove it (a juicer gives its bush back).
+## Tap a built block to remove it and get back what it cost (a juicer also
+## gives its bush back).
 
 var _pressed := false
 var _pressed_cell := Vector3i.ZERO
@@ -18,7 +19,7 @@ func press(hit: VoxelRaycast.Hit, _screen_position: Vector2) -> void:
 
 func release(_screen_position: Vector2, tap: bool) -> void:
 	if tap and _pressed:
-		context.builder.remove(_pressed_cell)
+		context.purchases.remove(_pressed_cell)
 	_pressed = false
 	context.highlighter.clear()
 
@@ -33,5 +34,5 @@ func _show(cell: Variant) -> void:
 		context.highlighter.clear()
 		return
 	var base := Footprints.base_of(context.world, cell)
-	var style := CellHighlighter.Style.REMOVE if context.builder.can_remove(cell) else CellHighlighter.Style.INVALID
+	var style := CellHighlighter.Style.REMOVE if context.purchases.can_remove(cell) else CellHighlighter.Style.INVALID
 	context.highlighter.show_cell(base, style, Footprints.size_at(context.world, base))
